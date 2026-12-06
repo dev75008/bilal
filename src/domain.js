@@ -40,6 +40,12 @@ export function newProject(category = departments[0].key, width = 10, depth = 8)
 export function createDemo() {
   const project = {...newProject(demo.category,demo.width,demo.depth),name:demo.name};
   project.items = demo.fixtures.map(([type,section,x,z,r], index) => ({id:index + 1,type,x,z,r,...catalogById[type].dimensions,section:sectionOptions(demo.category).find(value => value.startsWith('01 ' + section))}));
+  // Illustrative products only: no actual Primark references or prices.
+  const palette=[['Noir','#25272b'],['Beige','#d4c0a3'],['Rose','#d8a0b0'],['Bleu','#799bb7'],['Écru','#eee8da']];
+  project.items=project.items.map((item,i)=>({...item,kimballs:Array.from({length:2+i%3},(_,j)=>{
+    const [color,tint]=palette[(i+j)%palette.length];
+    return {group:'Emplacements',code:'DEMO-'+String(i+1).padStart(2,'0')+'-'+(j+1),product:'Démo — '+item.section.split(' — ').pop(),color,tint,sizes:'Taille unique',quantity:6+(i+j)%5*3,price:['8.00','10.00','12.00','15.00'][((i+j)%4)]};
+  })}));
   return project;
 }
 export function totals(project) {

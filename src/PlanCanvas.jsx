@@ -2,15 +2,15 @@ import React, {useEffect, useRef} from 'react';
 import {catalogById, sectionColor, placeItem, walkwayRects} from './domain.js';
 import {renderFurniture} from './renderer.js';
 
-export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,onSelect=()=>{},onPlace=()=>{},onMove=()=>{},onError=()=>{},interactive=true,orbitOnly=false}) {
+export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,onSelect=()=>{},onPlace=()=>{},onMove=()=>{},onError=()=>{},interactive=true,orbitOnly=false,showKimballs=false}) {
   const ref = useRef(null), camera = useRef({yaw:-.65,zoom:1}), gesture = useRef(null), latest = useRef(null);
-  latest.current = {project,view,selected,pending,snap,step,onSelect,onPlace,onMove,onError};
+  latest.current = {project,view,selected,pending,snap,step,onSelect,onPlace,onMove,onError,showKimballs};
   const engine = useRef({});
   useEffect(() => {
     const canvas = ref.current, ctx = canvas.getContext('2d');
     if (!ctx) return;
     const draw = () => {
-      const {project,view,selected,step} = latest.current;
+      const {project,view,selected,step,showKimballs} = latest.current;
       const width = canvas.clientWidth, height = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1,2);
       if (!width || !height) return;
       canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -36,6 +36,19 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
         const color=sectionColor(item.section,project.category);ctx.lineWidth=item.id===selected?2.5:1;poly(corners,color+'55',item.id===selected?'#007b9d':'#92aab4');
         if(view==='3')renderFurniture(ctx,item,catalogById[item.type],projectPoint,yaw,color);
         const center=projectPoint(item.x,view==='3'?item.h+.2:0,item.z);
+        if(showKimballs&&item.kimballs?.length){
+          const rows=item.kimballs, n=rows.length, y=view==='3'?item.h+.04:0;
+          const local=(x,z)=>projectPoint(item.x+x*Math.cos(angle)-z*Math.sin(angle),y,item.z+x*Math.sin(angle)+z*Math.cos(angle));
+          const groups=[...new Set(rows.map(r=>r.group))];
+          groups.forEach((group,g)=>{const entries=rows.filter(r=>r.group===group),d=item.d/groups.length;
+            entries.forEach((r,i)=>{const x=-item.l/2+i*item.l/entries.length,w=item.l/entries.length,z=-item.d/2+g*d;
+              ctx.lineWidth=1;poly([local(x,z),local(x+w,z),local(x+w,z+d),local(x,z+d)],r.tint,'#ffffff');
+            });
+          });
+          ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.fillStyle='#244757';
+          const label=n+' emplacement(s) · '+new Set(rows.map(r=>r.code.trim()).filter(Boolean)).size+' réf.';
+          ctx.strokeText(label,center[0],center[1]+12);ctx.fillText(label,center[0],center[1]+12);
+        }
         ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#fffffff0';ctx.strokeText((item.name || catalogById[item.type].name),center[0],center[1]-5);ctx.fillStyle='#244757';ctx.fillText((item.name || catalogById[item.type].name),center[0],center[1]-5);
         engine.current.polygons.push({id:item.id,corners,center:projectPoint(item.x,view==='3'?item.h*.5:0,item.z)});
       }
@@ -43,7 +56,7 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
     engine.current.draw=draw;
     const observer=new ResizeObserver(draw);observer.observe(canvas);draw();return()=>observer.disconnect();
   },[]);
-  useEffect(()=>{engine.current.draw?.();},[project,view,selected,pending,step]);
+  useEffect(()=>{engine.current.draw?.();},[project,view,selected,pending,step,showKimballs]);
   const point=event=>{const bounds=ref.current.getBoundingClientRect();return [event.clientX-bounds.left,event.clientY-bounds.top];};
   const down=event=>{
     if(!interactive)return;

@@ -23,7 +23,12 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
       ctx.strokeStyle='#deebf1';ctx.lineWidth=1;
       for(let x=-rx;x<=rx+1e-8;x+=step){ctx.beginPath();ctx.moveTo(...projectPoint(x,0,-rz));ctx.lineTo(...projectPoint(x,0,rz));ctx.stroke();}
       for(let z=-rz;z<=rz+1e-8;z+=step){ctx.beginPath();ctx.moveTo(...projectPoint(-rx,0,z));ctx.lineTo(...projectPoint(rx,0,z));ctx.stroke();}
-      for(const r of walkwayRects(project))poly([projectPoint(r.x1,0,r.z1),projectPoint(r.x2,0,r.z1),projectPoint(r.x2,0,r.z2),projectPoint(r.x1,0,r.z2)],project.walkway.color,project.walkway.color);
+      const paths=walkwayRects(project);
+      if(paths.length){
+        ctx.save();ctx.beginPath();
+        for(const r of paths){const pts=[projectPoint(r.x1,0,r.z1),projectPoint(r.x2,0,r.z1),projectPoint(r.x2,0,r.z2),projectPoint(r.x1,0,r.z2)];pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();}
+        ctx.clip();const glass=ctx.createLinearGradient(0,0,width,height);glass.addColorStop(0,'#ffffffdd');glass.addColorStop(.4,project.walkway.color+'99');glass.addColorStop(.7,'#ffffffaa');glass.addColorStop(1,project.walkway.color+'bb');ctx.fillStyle=glass;ctx.fillRect(0,0,width,height);ctx.lineWidth=3;ctx.strokeStyle='#ffffffdd';ctx.stroke();ctx.restore();
+      }
       const list=project.items.map(item=>gesture.current?.preview?.id===item.id?gesture.current.preview:item).sort((a,b)=>(a.x-b.x)*Math.sin(yaw)+(a.z-b.z)*Math.cos(yaw));
       engine.current.polygons=[];
       for(const item of list){
@@ -53,7 +58,7 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
   const move=event=>{
     const drag=gesture.current;if(!drag)return;const [x,y]=point(event);
     if(drag.kind==='orbit'){if(view==='3')camera.current.yaw=drag.yaw+(x-drag.x)*.008;}
-    else if(Math.hypot(x-drag.start[0],y-drag.start[1])>5){const world=engine.current.ground(x,y);try{drag.preview=placeItem(drag.item,project,world[0]+drag.dx,world[1]+drag.dz,snap,step);}catch{/* A rejected preview leaves the item in its last valid position. */}}
+    else if(Math.hypot(x-drag.start[0],y-drag.start[1])>5){const world=engine.current.ground(x,y);try{drag.preview=placeItem(drag.item,project,world[0]+drag.dx,world[1]+drag.dz,snap,step);}catch(error){onError(error.message);}}
     engine.current.draw?.();
   };
   const up=()=>{const drag=gesture.current;gesture.current=null;if(drag?.preview)onMove(drag.preview);engine.current.draw?.();};

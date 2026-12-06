@@ -65,7 +65,7 @@ export function placeItem(item, project, x, z, snap = true, step = 1) {
     return Number((-half + Math.max(first, Math.min(last, Math.round((value + half) / step))) * step).toFixed(6));
   };
   const next={...item,x:fit(x,project.width / 2,extentX),z:fit(z,project.depth / 2,extentZ)};
-  if(project.walkway?.block&&walkwayRects(project).some(r=>next.x+extentX>r.x1&&next.x-extentX<r.x2&&next.z+extentZ>r.z1&&next.z-extentZ<r.z2))throw new Error('Ce mobilier empiète sur le Walk Way.');
+  if(walkwayRects(project).some(r=>next.x+extentX>r.x1&&next.x-extentX<r.x2&&next.z+extentZ>r.z1&&next.z-extentZ<r.z2))throw new Error('Ce mobilier empiète sur le Walk Way.');
   return next;
 }
 export function readProjects(storage) {

@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {catalogById,kimballTotals,kimballQuantity,sectionColor,euro} from './domain.js';
+const vivid=['#007AFF','#00A6C7','#7856FF','#E97800','#E82D60','#169B55','#B64ACB','#007F9B','#D34F23','#5264D9','#008B80','#B87900','#C43C89'];
 const fmt=n=>n.toLocaleString('fr-FR');
 const refs=rows=>new Set(rows.map(r=>r.code.trim()).filter(Boolean)).size;
 export function KimballDashboard({project,onSelect,onPrint,onExport}){
@@ -7,7 +8,7 @@ export function KimballDashboard({project,onSelect,onPrint,onExport}){
  const all=project.items.flatMap(x=>x.kimballs||[]),total=kimballTotals(all);
  const populated=project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.trim())).length;
  const summarize=(name,rows,color)=>({name,color,...kimballTotals(rows),refs:refs(rows)});
- const sections=[...new Set(project.items.map(x=>x.section))].map(name=>summarize(name,project.items.filter(x=>x.section===name).flatMap(x=>x.kimballs||[]),sectionColor(name,project.category))).filter(x=>x.quantity||x.refs||x.cents);
+ const sections=[...new Set(project.items.map(x=>x.section))].map((name,i)=>summarize(name,project.items.filter(x=>x.section===name).flatMap(x=>x.kimballs||[]),vivid[i%vivid.length])).filter(x=>x.quantity||x.refs||x.cents);
  const colors=[...new Set(all.map(r=>r.color.trim()||'Non renseignée'))].map(name=>summarize(name,all.filter(r=>(r.color.trim()||'Non renseignée')===name),all.find(r=>(r.color.trim()||'Non renseignée')===name)?.tint||'#a3b2b9'));
  const ranked=project.items.map(x=>({...summarize(x.name||catalogById[x.type].name,x.kimballs||[],sectionColor(x.section,project.category)),item:x})).filter(x=>x.quantity||x.refs).sort((a,b)=>b[mode]-a[mode]);
  const display=n=>mode==='cents'?euro(n):fmt(n);

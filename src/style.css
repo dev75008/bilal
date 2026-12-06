@@ -111,3 +111,43 @@ html[data-modality=pointer] button:active:not(:disabled){transform:scale(.985)}
 }
 @media(max-width:380px){.project-filters{grid-template-columns:minmax(0,1fr)}.brand span{font-size:13px}.scene-toolbar>button{font-size:12px;padding:8px}.demo-facts{gap:14px}.app-header nav>button{padding:8px;font-size:12px}.app-header .help-trigger span{display:none}.toolbar-actions>button{padding:8px;font-size:12px}.result-count{white-space:normal;text-align:right;max-width:100px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}html[data-modality=pointer] button:active:not(:disabled){transform:none}}
+
+/* Phone-first editing: keep the canvas stable while opening the inspector. */
+@media(max-width:700px){
+  .app-header{padding:10px 12px;gap:8px}
+  .app-header nav{gap:4px;flex-wrap:wrap}
+  .app-header nav>button,.toolbar-actions>button,.mobile-sessions{min-height:44px}
+  .editor-shell{padding:0 4px 8px}
+  .editor-main{padding:10px 6px}
+  .editor-toolbar{gap:10px;margin-bottom:12px}
+  .editor-toolbar h1{font-size:21px}
+  .toolbar-actions{width:100%;gap:6px}
+  .toolbar-actions .primary{flex:1}
+  .project-menu>summary{width:44px;height:44px}
+  .scene{height:clamp(440px,72dvh,720px);grid-template-rows:auto auto minmax(200px,1fr) auto}
+  .scene-toolbar{padding:8px;gap:6px}
+  .scene-toolbar>button,.segments button,.grid-controls>button,.grid-controls select{min-height:44px}
+  .grid-controls{padding:0 8px 8px}
+  .zoom-controls{right:8px;bottom:8px}
+  .zoom-controls>button{min-height:44px;min-width:44px;font-size:14px}
+  .workspace.with-panel{grid-template-columns:minmax(0,1fr)}
+  .workspace .inspector,.workspace.expanded .inspector{
+    position:fixed;inset:auto 0 0;z-index:25;
+    max-height: min(58dvh,560px);overflow:auto;overscroll-behavior:contain;
+    border:1px solid var(--line);border-radius:18px 18px 0 0;
+    padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -8px 32px var(--shadow);
+  }
+  .inspector-tabs{position:sticky;top:0;z-index:1;background:var(--surface);padding:10px 0}
+  .inspector-tabs>button,.inspector-tabs>button:last-child{min-height:44px;min-width:44px}
+  .inspector h2{margin-top:14px;overflow-wrap:anywhere}
+  .inspector button,.placement-bar button{min-height:44px}
+  .inspector .item-footage{margin:12px 0 16px}
+  .inspector input,.inspector select,.home input,.home select{font-size:16px;max-width:100%}
+  .workspace.expanded{inset:0;border-radius:0}
+  .workspace.expanded .scene{height:100dvh}
+  .furniture-list>button{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;min-height:48px}
+  .furniture-list>button>b{overflow-wrap:anywhere}
+  dialog{max-height:calc(100dvh - 24px);width:calc(100% - 24px)}
+  dialog button{min-height:44px}
+}

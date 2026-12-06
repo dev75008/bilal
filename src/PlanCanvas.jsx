@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {catalogById, sectionColor, placeItem} from './domain.js';
+import {catalogById, sectionColor, placeItem, walkwayRects} from './domain.js';
 import {renderFurniture} from './renderer.js';
 
 export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,onSelect=()=>{},onPlace=()=>{},onMove=()=>{},onError=()=>{},interactive=true,orbitOnly=false}) {
@@ -23,6 +23,7 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
       ctx.strokeStyle='#deebf1';ctx.lineWidth=1;
       for(let x=-rx;x<=rx+1e-8;x+=step){ctx.beginPath();ctx.moveTo(...projectPoint(x,0,-rz));ctx.lineTo(...projectPoint(x,0,rz));ctx.stroke();}
       for(let z=-rz;z<=rz+1e-8;z+=step){ctx.beginPath();ctx.moveTo(...projectPoint(-rx,0,z));ctx.lineTo(...projectPoint(rx,0,z));ctx.stroke();}
+      for(const r of walkwayRects(project))poly([projectPoint(r.x1,0,r.z1),projectPoint(r.x2,0,r.z1),projectPoint(r.x2,0,r.z2),projectPoint(r.x1,0,r.z2)],project.walkway.color,project.walkway.color);
       const list=project.items.map(item=>gesture.current?.preview?.id===item.id?gesture.current.preview:item).sort((a,b)=>(a.x-b.x)*Math.sin(yaw)+(a.z-b.z)*Math.cos(yaw));
       engine.current.polygons=[];
       for(const item of list){

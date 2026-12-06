@@ -188,3 +188,5 @@ html[data-modality=pointer] button:active:not(:disabled){transform:scale(.985)}
 .kd-ranking{max-height:420px;overflow:auto}.kd input{width:100%;box-sizing:border-box}
 .kd button[aria-pressed=true]{outline:2px solid #369b9a;outline-offset:-2px}
 @media(max-width:700px){.kd{padding:12px;gap:12px}.kd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kd-chart{grid-template-columns:minmax(0,1fr)}.kd button,.kd input{min-height:44px}.kd input{font-size:16px}.kd-hero,.kd-panel,.kd-kpis>div{padding:12px}}
+
+.kd-hero{background:linear-gradient(125deg,#0065d9,#007da8);color:#fff}.kd-kpis>div{border-top:3px solid #007aff}.kd-kpis>div:nth-child(2){border-top-color:#7856ff}.kd-kpis>div:nth-child(3){border-top-color:#169b55}.kd-kpis>div:nth-child(4){border-top-color:#e97800}.kd button[aria-pressed=true]{outline-color:#007aff}.kd-track{background:#e2e8f0}

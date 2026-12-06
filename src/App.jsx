@@ -119,6 +119,29 @@ export default function App() {
     if(!item)return;if(project.items.length>=300){setMessage('Limite de 300 meubles par département.');return;}
     try{const next=placeItem({...item,id:Math.max(0,...project.items.map(entry=>entry.id))+1},project,item.x+.5,item.z+.5,snap,step);if(change({...project,items:[...project.items,next]}))setSelected(next.id);}catch(error){setMessage(error.message);}
   };
+  const exportKimballs=()=>{
+    const rows=[['Mobilier','Section','Position','Kimball','Produit','Couleur','Tailles','Prix']];
+    project.items.forEach(x=>{const counts={};(x.kimballs||[]).forEach(r=>{counts[r.group]=(counts[r.group]||0)+1;rows.push([x.name||catalogById[x.type].name,x.section,r.group+' '+counts[r.group],r.code,r.product,r.color,r.sizes,r.price]);});});
+    const xml=v=>String(v??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';
+    const files={
+      '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+      '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml':'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Kimball" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      'xl/worksheets/sheet1.xml':sheet
+    };
+    const encoder=new TextEncoder(),parts=[],central=[];let offset=0,centralSize=0;
+    const crc32=bytes=>{let crc=0xffffffff;for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;};
+    for(const [name,value] of Object.entries(files)){
+      const n=encoder.encode(name),data=encoder.encode(value),crc=crc32(data);
+      const local=new Uint8Array(30),l=new DataView(local.buffer);l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,n.length,true);
+      const dir=new Uint8Array(46),d=new DataView(dir.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,n.length,true);d.setUint32(42,offset,true);
+      parts.push(local,n,data);central.push(dir,n);offset+=local.length+n.length+data.length;centralSize+=dir.length+n.length;
+    }
+    const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,central.length/2,true);e.setUint16(10,central.length/2,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+    const url=URL.createObjectURL(new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download='Footplan-Kimball.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
   const printKimballs=()=>{
     const popup=window.open('','_blank');
     if(!popup){setMessage('Autorisez les fenêtres contextuelles pour imprimer.');return;}
@@ -181,7 +204,7 @@ export default function App() {
         </>}
       </aside>}
       </section>
-      <Allocation project={project}/><section className="allocation-panel"><h2>Kimball du département</h2><button onClick={printKimballs}>Imprimer / PDF</button><p>{new Set(project.items.flatMap(x=>(x.kimballs||[]).map(r=>r.code.trim()).filter(Boolean))).size} références uniques · {project.items.reduce((n,x)=>n+(x.kimballs||[]).filter(r=>r.code.trim()).length,0)} emplacements renseignés</p><label>Rechercher un Kimball<input value={kimballQuery} onChange={e=>setKimballQuery(e.target.value)}/></label>{kimballQuery.trim()&&project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.includes(kimballQuery.trim()))).map(x=><button key={x.id} onClick={()=>{setSelected(x.id);setPanel('selection');setPanelOpen(true);}}>{x.name||catalogById[x.type].name} — {x.section}</button>)}</section>
+      <Allocation project={project}/><section className="allocation-panel"><h2>Kimball du département</h2><button onClick={printKimballs}>Imprimer / PDF</button><button onClick={exportKimballs}>Exporter Excel</button><p>{new Set(project.items.flatMap(x=>(x.kimballs||[]).map(r=>r.code.trim()).filter(Boolean))).size} références uniques · {project.items.reduce((n,x)=>n+(x.kimballs||[]).filter(r=>r.code.trim()).length,0)} emplacements renseignés</p><label>Rechercher un Kimball<input value={kimballQuery} onChange={e=>setKimballQuery(e.target.value)}/></label>{kimballQuery.trim()&&project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.includes(kimballQuery.trim()))).map(x=><button key={x.id} onClick={()=>{setSelected(x.id);setPanel('selection');setPanelOpen(true);}}>{x.name||catalogById[x.type].name} — {x.section}</button>)}</section>
       <details className="furniture-list"><summary>Liste des mobiliers ({project.items.length})</summary><p className="note">Sélectionnez un mobilier pour ajuster sa position au clavier dans le panneau de détails.</p>{project.items.map((entry,index)=><button aria-pressed={entry.id===selected} key={entry.id} onClick={()=>{setSelected(entry.id);setPanel('selection');setPanelOpen(true);}}><b>{index+1}. {entry.name || catalogById[entry.type].name}</b><span>{entry.section}</span><span>{knownFootage(entry)?feet(entry)+' pieds':'À compléter'}</span></button>)}</details>
       </main>
     </div>}

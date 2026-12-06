@@ -39,10 +39,14 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
         if(showKimballs&&item.kimballs?.length){
           const rows=item.kimballs, n=rows.length, y=view==='3'?item.h+.04:0;
           const local=(x,z)=>projectPoint(item.x+x*Math.cos(angle)-z*Math.sin(angle),y,item.z+x*Math.sin(angle)+z*Math.cos(angle));
-          const groups=[...new Set(rows.map(r=>r.group))];
+          const groups=['Descentes','Face A','Face B','TG 1','TG 2','TG','Emplacements'].filter(group=>rows.some(r=>r.group===group));
           groups.forEach((group,g)=>{const entries=rows.filter(r=>r.group===group),d=item.d/groups.length;
             entries.forEach((r,i)=>{const x=-item.l/2+i*item.l/entries.length,w=item.l/entries.length,z=-item.d/2+g*d;
               ctx.lineWidth=1;poly([local(x,z),local(x+w,z),local(x+w,z+d),local(x,z+d)],r.tint,'#ffffff');
+              const p=local(x+w/2,z+d/2),pw=Math.hypot(...local(x+w,z).map((v,k)=>v-local(x,z)[k]));
+              if(view==='2'&&r.code.trim()&&pw>r.code.length*7+8){
+                ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.fillStyle='#244757';ctx.strokeText(r.code,p[0],p[1]+4);ctx.fillText(r.code,p[0],p[1]+4);
+              }
             });
           });
           ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.fillStyle='#244757';

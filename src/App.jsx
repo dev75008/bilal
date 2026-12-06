@@ -1,3 +1,4 @@
+import {KimballDashboard} from './KimballDashboard.jsx';
 import {kimballQuantity,kimballCents,kimballTotals,kimballValue} from './domain.js';
 import {renderKimballReport} from './kimballReport.js';
 import {buildKimballWorkbook} from './kimballWorkbook.js';
@@ -55,7 +56,6 @@ export default function App() {
   const [initial]=useState(bootstrap),[documents,setDocuments]=useState(initial.documents),[saved,setSaved]=useState(initial.saved),[activeId,setActiveId]=useState(initial.activeId),[screen,setScreen]=useState(initial.screen),[lastSavedId,setLastSavedId]=useState(initial.lastProjectId);
   const [selected,setSelected]=useState(null),[panel,setPanel]=useState('catalog'),[panelOpen,setPanelOpen]=useState(false),[section,setSection]=useState(''),[pending,setPending]=useState(null),[view,setView]=useState('3'),[snap,setSnap]=useState(true),[step,setStep]=useState(1),[message,setMessage]=useState(initial.error||'Vos projets restent sur cet appareil. Exportez une copie pour les partager.'),[storageError,setStorageError]=useState('');
   const [modal,setModal]=useState(null),[preview,setPreview]=useState(null),[visiting,setVisiting]=useState(false),[expanded,setExpanded]=useState(false),[foldersOpen,setFoldersOpen]=useState(false),[helpOpen,setHelpOpen]=useState(false);
-  const [kimballQuery,setKimballQuery]=useState('');
   const [showKimballs,setShowKimballs]=useState(false);const [showValue,setShowValue]=useState(false);
   const [query,setQuery]=useState(''),[sort,setSort]=useState('recent'),[catalogQuery,setCatalogQuery]=useState(''),[group,setGroup]=useState(''),[catalogLimit,setCatalogLimit]=useState(24);
   const histories=useRef(new Map()),importRef=useRef(null),demoBaseline=useRef(initial.demoSnapshot||null);
@@ -177,7 +177,7 @@ export default function App() {
         </>}
       </aside>}
       </section>
-      <Allocation project={project}/><section className="allocation-panel kimball-summary"><h2>Kimball du département</h2><button onClick={printKimballs}>Imprimer / PDF</button><button onClick={exportKimballs}>Exporter Excel</button><p>{new Set(project.items.flatMap(x=>(x.kimballs||[]).map(r=>r.code.trim()).filter(Boolean))).size} références uniques · {project.items.reduce((n,x)=>n+(x.kimballs||[]).filter(r=>r.code.trim()).length,0)} produits renseignés · {kimballTotals(project.items.flatMap(x=>x.kimballs||[])).quantity} pièces · {kimballValue(project.items.flatMap(x=>x.kimballs||[]))}</p><label>Rechercher un Kimball<input value={kimballQuery} onChange={e=>setKimballQuery(e.target.value)}/></label>{kimballQuery.trim()&&project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.includes(kimballQuery.trim()))).map(x=><button key={x.id} onClick={()=>{setSelected(x.id);setPanel('selection');setPanelOpen(true);}}>{x.name||catalogById[x.type].name} — {x.section}</button>)}</section>
+      <Allocation project={project}/><KimballDashboard project={project} onPrint={printKimballs} onExport={exportKimballs} onSelect={id=>{setSelected(id);setPanel('selection');setPanelOpen(true);document.querySelector('.workspace')?.scrollIntoView({block:'start'});}}/>
       <details className="furniture-list"><summary>Liste des mobiliers ({project.items.length})</summary><p className="note">Sélectionnez un mobilier pour ajuster sa position au clavier dans le panneau de détails.</p>{project.items.map((entry,index)=><button aria-pressed={entry.id===selected} key={entry.id} onClick={()=>{setSelected(entry.id);setPanel('selection');setPanelOpen(true);}}><b>{index+1}. {entry.name || catalogById[entry.type].name}</b><span>{entry.section}</span><span>{knownFootage(entry)?feet(entry)+' pieds':'À compléter'}</span></button>)}</details>
       </main>
     </div>}

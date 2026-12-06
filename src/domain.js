@@ -110,5 +110,13 @@ export function walkwayRects(project){
 
 export function validKimballs(rows){
   const bounded=(v,n)=>typeof v==='string'&&v.length<=n;
-  return rows===undefined||Array.isArray(rows)&&rows.length<=200&&rows.every(r=>r&&['Descentes','Face A','Face B','TG 1','TG 2','TG','Emplacements'].includes(r.group)&&bounded(r.code,40)&&bounded(r.product,120)&&bounded(r.color,60)&&bounded(r.sizes,120)&&typeof r.tint==='string'&&/^#[0-9a-f]{6}$/i.test(r.tint)&&bounded(r.price,20)&&(r.price===''||/^\d+(\.\d{1,2})?$/.test(r.price)&&Number.isFinite(Number(r.price))));
+  return rows===undefined||Array.isArray(rows)&&rows.length<=200&&rows.every(r=>r&&['Descentes','Face A','Face B','TG 1','TG 2','TG','Emplacements'].includes(r.group)&&bounded(r.code,40)&&bounded(r.product,120)&&bounded(r.color,60)&&bounded(r.sizes,120)&&typeof r.tint==='string'&&/^#[0-9a-f]{6}$/i.test(r.tint)&&(r.quantity===undefined||Number.isInteger(r.quantity)&&r.quantity>=0&&r.quantity<=1000000)&&bounded(r.price,20)&&(r.price===''||/^\d+(\.\d{1,2})?$/.test(r.price)&&Number.isFinite(Number(r.price))));
 }
+
+export const kimballQuantity=r=>r.quantity??1;
+export const kimballCents=r=>r.price===''?null:Math.round(Number(r.price)*100)*kimballQuantity(r);
+export function kimballTotals(rows=[]){
+ return rows.reduce((a,r)=>{const q=kimballQuantity(r),v=kimballCents(r);return {quantity:a.quantity+q,cents:a.cents+(v??0),missing:a.missing+(v===null&&q>0?1:0)};},{quantity:0,cents:0,missing:0});
+}
+export const euro=cents=>(cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+export const kimballValue=rows=>{const t=kimballTotals(rows);return euro(t.cents)+(t.missing?' (prix manquants)':'');};

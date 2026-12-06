@@ -119,6 +119,21 @@ export default function App() {
     if(!item)return;if(project.items.length>=300){setMessage('Limite de 300 meubles par département.');return;}
     try{const next=placeItem({...item,id:Math.max(0,...project.items.map(entry=>entry.id))+1},project,item.x+.5,item.z+.5,snap,step);if(change({...project,items:[...project.items,next]}))setSelected(next.id);}catch(error){setMessage(error.message);}
   };
+  const printKimballs=()=>{
+    const popup=window.open('','_blank');
+    if(!popup){setMessage('Autorisez les fenêtres contextuelles pour imprimer.');return;}
+    const doc=popup.document;
+    doc.title='Footplan — Kimball';
+    const style=doc.createElement('style');style.textContent='body{font:12px Arial,sans-serif;margin:24px;color:#183544}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}img{max-width:100%;max-height:420px;object-fit:contain}';doc.head.append(style);
+    const heading=doc.createElement('h1');heading.textContent='Footplan — '+(project.name||project.department||'Implantation');doc.body.append(heading);
+    const canvas=document.querySelector('.scene canvas');
+    if(canvas){try{const image=doc.createElement('img');image.src=canvas.toDataURL('image/png');image.alt='Vue actuelle du plan';doc.body.append(image);}catch{}}
+    const table=doc.createElement('table'),head=table.createTHead(),body=table.createTBody();
+    const headers=['Mobilier','Section','Position','Kimball','Produit','Couleur','Tailles','Prix'];
+    const hr=head.insertRow();headers.forEach(v=>{const th=doc.createElement('th');th.textContent=v;hr.append(th);});
+    project.items.forEach(x=>{const counts={};(x.kimballs||[]).forEach(r=>{counts[r.group]=(counts[r.group]||0)+1;const tr=body.insertRow();[x.name||catalogById[x.type].name,x.section,r.group+' '+counts[r.group],r.code,r.product,r.color,r.sizes,r.price].forEach(v=>{tr.insertCell().textContent=String(v??'');});});});
+    doc.body.append(table);const button=doc.createElement('button');button.textContent='Imprimer / Enregistrer en PDF';button.onclick=()=>popup.print();doc.body.prepend(button);style.textContent+='@media print{button{display:none}}';
+  };
   const exportProjects=()=>{
     if(!documents.length){setMessage('Créez ou importez un projet avant de l’exporter.');return;}
     const url=URL.createObjectURL(new Blob([JSON.stringify({version:2,departments:documents},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='atelier-footage-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage('Export téléchargé. Conservez ce fichier pour restaurer ou transférer vos projets.');
@@ -166,7 +181,7 @@ export default function App() {
         </>}
       </aside>}
       </section>
-      <Allocation project={project}/><section className="allocation-panel"><h2>Kimball du département</h2><p>{new Set(project.items.flatMap(x=>(x.kimballs||[]).map(r=>r.code.trim()).filter(Boolean))).size} références uniques · {project.items.reduce((n,x)=>n+(x.kimballs||[]).filter(r=>r.code.trim()).length,0)} emplacements renseignés</p><label>Rechercher un Kimball<input value={kimballQuery} onChange={e=>setKimballQuery(e.target.value)}/></label>{kimballQuery.trim()&&project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.includes(kimballQuery.trim()))).map(x=><button key={x.id} onClick={()=>{setSelected(x.id);setPanel('selection');setPanelOpen(true);}}>{x.name||catalogById[x.type].name} — {x.section}</button>)}</section>
+      <Allocation project={project}/><section className="allocation-panel"><h2>Kimball du département</h2><button onClick={printKimballs}>Imprimer / PDF</button><p>{new Set(project.items.flatMap(x=>(x.kimballs||[]).map(r=>r.code.trim()).filter(Boolean))).size} références uniques · {project.items.reduce((n,x)=>n+(x.kimballs||[]).filter(r=>r.code.trim()).length,0)} emplacements renseignés</p><label>Rechercher un Kimball<input value={kimballQuery} onChange={e=>setKimballQuery(e.target.value)}/></label>{kimballQuery.trim()&&project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.includes(kimballQuery.trim()))).map(x=><button key={x.id} onClick={()=>{setSelected(x.id);setPanel('selection');setPanelOpen(true);}}>{x.name||catalogById[x.type].name} — {x.section}</button>)}</section>
       <details className="furniture-list"><summary>Liste des mobiliers ({project.items.length})</summary><p className="note">Sélectionnez un mobilier pour ajuster sa position au clavier dans le panneau de détails.</p>{project.items.map((entry,index)=><button aria-pressed={entry.id===selected} key={entry.id} onClick={()=>{setSelected(entry.id);setPanel('selection');setPanelOpen(true);}}><b>{index+1}. {entry.name || catalogById[entry.type].name}</b><span>{entry.section}</span><span>{knownFootage(entry)?feet(entry)+' pieds':'À compléter'}</span></button>)}</details>
       </main>
     </div>}

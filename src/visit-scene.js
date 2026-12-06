@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {buildFurnitureParts} from './furniture-models.js';
-import {catalogById,sectionColor} from './domain.js';
+import {catalogById,sectionColor,walkwayRects} from './domain.js';
 import {createVisitMaterials,materialForPart} from './visit-materials.js';
 import {createProductModels} from './visit-product-models.js';
 import {productDisplay} from './visit-product-layout.js';
@@ -43,6 +43,7 @@ export function createVisitScene(project) {
   const tileStep=1.2;
   for(let x=-project.width/2+tileStep;x<project.width/2;x+=tileStep)addBox(.004,.001,project.depth,x,.001,0,materials.grout,{shadow:false});
   for(let z=-project.depth/2+tileStep;z<project.depth/2;z+=tileStep)addBox(project.width,.001,.004,0,.001,z,materials.grout,{shadow:false});
+  if(walkwayRects(project).length){const material=new THREE.MeshStandardMaterial({color:project.walkway.color,roughness:.85});extraMaterials.add(material);for(const r of walkwayRects(project))addBox(r.x2-r.x1,.004,r.z2-r.z1,(r.x1+r.x2)/2,.004,(r.z1+r.z2)/2,material,{shadow:false,name:'Walk Way'});}
   const panes=Math.max(1,Math.ceil(project.width/3));
   for(let index=0;index<=panes;index++)addBox(.04,ceilingHeight,.06,-project.width/2+index*project.width/panes,ceilingHeight/2,project.depth/2+.04,materials.trim,{shadow:false});
   addBox(project.width,ceilingHeight,.014,0,ceilingHeight/2,project.depth/2+.06,materials.glass,{shadow:false});

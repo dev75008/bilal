@@ -27,10 +27,11 @@ export function sectionColor(section, category) {
 }
 export function validDoc(doc) {
   if (!doc || typeof doc.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(doc.id) || typeof doc.name !== 'string' || !doc.name.trim() || doc.name.length > 80 || !departments.some(dep => dep.key === doc.category) || !['width','depth'].every(key => Number.isFinite(doc[key]) && doc[key] >= 3 && doc[key] <= 60) || !Array.isArray(doc.items) || doc.items.length > 300) return false;
+  if(doc.walkway!==undefined&&!validWalkway(doc.walkway))return false;
   const allowed = sectionOptions(doc.category, [], true);
   return new Set(doc.items.map(item => item?.id)).size === doc.items.length && doc.items.every(item => item && Number.isFinite(item.id) && Object.hasOwn(catalogById,item.type) && (item.name === undefined || typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 80) && ['x','z','r','l','d','h'].every(key => Number.isFinite(item[key])) && Math.abs(item.x) <= 60 && Math.abs(item.z) <= 60 && item.r >= 0 && item.r < 360 && item.l >= .1 && item.l <= 10 && item.d >= .1 && item.d <= 10 && item.h >= .1 && item.h <= 5 && allowed.includes(item.section) && (item.footageOverride === undefined || Number.isFinite(item.footageOverride) && item.footageOverride >= 0 && item.footageOverride <= 10000) && (!item.second || allowed.includes(item.second) && item.second !== item.section && Number.isFinite(item.share) && item.share >= 0 && item.share <= feet(item)));
 }
-export function snapshot(doc) { const {id,name,category,width,depth,items} = doc; return JSON.stringify({id,name,category,width,depth,items}); }
+export function snapshot(doc) { const {id,name,category,width,depth,items,walkway} = doc; return JSON.stringify({id,name,category,width,depth,items,walkway}); }
 export const isDirty = (doc, saved) => !!doc && (!saved || snapshot(doc) !== snapshot(saved));
 export function newProject(category = departments[0].key, width = 10, depth = 8) {
   const dep = departments.find(entry => entry.key === category);
@@ -63,7 +64,9 @@ export function placeItem(item, project, x, z, snap = true, step = 1) {
     if (first > last) return Math.max(min, Math.min(max,value));
     return Number((-half + Math.max(first, Math.min(last, Math.round((value + half) / step))) * step).toFixed(6));
   };
-  return {...item,x:fit(x,project.width / 2,extentX),z:fit(z,project.depth / 2,extentZ)};
+  const next={...item,x:fit(x,project.width / 2,extentX),z:fit(z,project.depth / 2,extentZ)};
+  if(project.walkway?.block&&walkwayRects(project).some(r=>next.x+extentX>r.x1&&next.x-extentX<r.x2&&next.z+extentZ>r.z1&&next.z-extentZ<r.z2))throw new Error('Ce mobilier empiète sur le Walk Way.');
+  return next;
 }
 export function readProjects(storage) {
   const result = {saved:[],drafts:[],lastProjectId:null,error:''};
@@ -91,4 +94,16 @@ export function parseImport(text) {
   else if (data?.version === 1 && data.plans) docs = ['Sacs femmes','Chaussures femmes'].map(category => ({...newProject(category),items:data.plans[category]}));
   if (!Array.isArray(docs) || !docs.length || docs.length > 100 || !docs.every(validDoc)) throw new Error('Fichier incompatible. Choisissez un export Atelier Footage valide.');
   return docs.map(doc => ({...doc,id:uid(),name:doc.name.slice(0,70) + ' (importé)'}));
+}
+
+export const walkwayTypes = {none:'Sans Walk Way',straight:'Walk Way central',l:'Walk Way en L',u:'Walk Way en U',cross:'Walk Way en croix',custom:'Walk Way personnalisé'};
+function validWalkway(w){return !!w&&Object.hasOwn(walkwayTypes,w.type)&&Number.isFinite(w.width)&&w.width>=.5&&w.width<=10&&['vertical','horizontal'].includes(w.orientation)&&Number.isFinite(w.offset)&&Math.abs(w.offset)<=100&&typeof w.block==='boolean'&&/^#[0-9a-f]{6}$/i.test(w.color)&&typeof w.path==='string'&&w.path.length<=500&&(w.type!=='custom'||parseWalkwayPath(w.path)!==null);}
+function parseWalkwayPath(path){const points=path.trim().split(';').map(pair=>pair.trim().split(',').map(Number));return points.length>=2&&points.length<=20&&points.every(p=>p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=100))&&points.slice(1).every((p,i)=>p[0]===points[i][0]||p[1]===points[i][1])?points:null;}
+export function walkwayRects(project){
+ const w=project.walkway;if(!w||w.type==='none')return [];
+ const paths={straight:[[50,0],[50,100]],l:[[25,0],[25,75],[100,75]],u:[[25,0],[25,75],[75,75],[75,0]],cross:[[50,0],[50,100]]};
+ const points=w.type==='custom'?parseWalkwayPath(w.path):paths[w.type];if(!points)return [];
+ const rects=[],half=w.width/2,rx=project.width/2,rz=project.depth/2;
+ const add=(a,b)=>{const convert=([u,v])=>w.orientation==='horizontal'?[(v/100-.5)*project.width,(u/100-.5)*project.depth+w.offset/100*project.depth]:[(u/100-.5)*project.width+w.offset/100*project.width,(v/100-.5)*project.depth];const [x,z]=convert(a),[xx,zz]=convert(b);const x1=Math.max(-rx,Math.min(x,xx)-half),x2=Math.min(rx,Math.max(x,xx)+half),z1=Math.max(-rz,Math.min(z,zz)-half),z2=Math.min(rz,Math.max(z,zz)+half);if(x2>x1&&z2>z1)rects.push({x1,x2,z1,z2});};
+ points.slice(1).forEach((p,i)=>add(points[i],p));if(w.type==='cross')add([0,50],[100,50]);return rects;
 }

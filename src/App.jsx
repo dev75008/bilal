@@ -1,5 +1,5 @@
 import React, {useCallback,useEffect,useRef,useState} from 'react';
-import {catalog, catalogById, departments, feet, knownFootage, normalize, newProject, createDemo, readProjects, validDoc, snapshot, isDirty, sectionOptions, sectionColor, totals, round, placeItem, parseImport} from './domain.js';
+import {catalog, catalogById, departments, feet, knownFootage, normalize, newProject, createDemo, readProjects, validDoc, snapshot, isDirty, sectionOptions, sectionColor, totals, round, placeItem, parseImport, walkwayTypes, walkwayRects} from './domain.js';
 import {PlanCanvas} from './PlanCanvas.jsx';
 import {Visit} from './Visit.jsx';
 import {Home} from './Home.jsx';
@@ -20,11 +20,15 @@ function Modal({title,onClose,children}) {
 }
 function DepartmentForm({project,onSubmit}) {
   const [category,setCategory]=useState(project?.category||departments[0].key);
-  return <form onSubmit={event=>{event.preventDefault();const data=new FormData(event.currentTarget);onSubmit({category,width:Number(data.get('width')),depth:Number(data.get('depth'))});}}>
+  const [walkway,setWalkway]=useState(project?.walkway||{type:'none',width:1.5,orientation:'vertical',offset:0,color:'#bba58c',block:false,path:'25,0;25,75;100,75'});
+  const patch=w=>setWalkway(old=>({...old,...w}));
+  return <form onSubmit={event=>{event.preventDefault();const data=new FormData(event.currentTarget);onSubmit({category,width:Number(data.get('width')),depth:Number(data.get('depth')),walkway:walkway.type==='none'?undefined:walkway});}}>
     <label>Département<select name="category" value={category} onChange={event=>setCategory(event.target.value)}>{departments.map(dep=><option key={dep.key} value={dep.key}>{dep.title}</option>)}</select></label>
     <p className="note">{sectionOptions(category).length-1} sections commerciales disponibles.</p>
     {project&&category!==project.category&&<p className="notice">Changer de département réaffectera tous les meubles à « Non affecté ».</p>}
     <div className="field-pair"><label>Longueur du plan (m)<input name="width" type="number" min="3" max="60" step=".5" required defaultValue={project?.width||10}/></label><label>Profondeur du plan (m)<input name="depth" type="number" min="3" max="60" step=".5" required defaultValue={project?.depth||8}/></label></div>
+    <label>Configuration du sol<select value={walkway.type} onChange={e=>patch({type:e.target.value})}>{Object.entries(walkwayTypes).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+    {walkway.type!=='none'&&<><svg viewBox="0 0 200 130" style={{width:'100%',maxHeight:160,background:'#edf2f4'}} aria-label="Aperçu du Walk Way">{walkwayRects({width:10,depth:8,walkway}).map((r,i)=><rect key={i} x={(r.x1+5)*20} y={(r.z1+4)*16.25} width={(r.x2-r.x1)*20} height={(r.z2-r.z1)*16.25} fill={walkway.color}/>)}</svg><label>Largeur du Walk Way (m)<input type="number" min=".5" max="10" step=".1" required value={walkway.width} onChange={e=>patch({width:Number(e.target.value)})}/></label><label>Orientation<select value={walkway.orientation} onChange={e=>patch({orientation:e.target.value})}><option value="vertical">Verticale</option><option value="horizontal">Horizontale</option></select></label><label>Décalage (% du plan)<input type="range" min="-50" max="50" value={walkway.offset} onChange={e=>patch({offset:Number(e.target.value)})}/></label><label>Couleur du sol<input type="color" value={walkway.color} onChange={e=>patch({color:e.target.value})}/></label>{walkway.type==='custom'&&<label>Tracé personnalisé (points x,z de 0 à 100, séparés par des points-virgules ; segments droits horizontaux ou verticaux)<input required value={walkway.path} onChange={e=>patch({path:e.target.value})}/></label>}<label className="checkbox"><input type="checkbox" checked={walkway.block} onChange={e=>patch({block:e.target.checked})}/>Interdire le placement sur le Walk Way</label></>}
     <p className="note">Les modèles sont simplifiés. Les dimensions du mobilier restent ajustables.</p><button className="primary" type="submit">{project?'Appliquer les dimensions':'Créer la session'}</button>
   </form>;
 }
@@ -91,7 +95,7 @@ export default function App() {
       if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();removeItem();}
     };window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle);
   },[screen,modal,preview,visiting,helpOpen,savedDoc,saveProject,undo,removeItem]);
-  const create=values=>{if(documents.length>=100){setMessage('Limite de 100 sessions. Exportez et supprimez une ancienne session.');return;}const next=newProject(values.category,values.width,values.depth);if(!validDoc(next))return;setDocuments(docs=>[...docs,next]);setModal(null);open(next);setPanelOpen(true);setMessage('Choisissez une section, puis le mobilier à placer.');};
+  const create=values=>{if(documents.length>=100){setMessage('Limite de 100 sessions. Exportez et supprimez une ancienne session.');return;}const next={...newProject(values.category,values.width,values.depth),walkway:values.walkway};if(!validDoc(next)){setMessage('Configuration du Walk Way invalide.');return;}setDocuments(docs=>[...docs,next]);setModal(null);open(next);setPanelOpen(true);setMessage('Choisissez une section, puis le mobilier à placer.');};
   const showDemo=()=>{const existing=documents.find(doc=>snapshot(doc)===demoBaseline.current);if(existing){open(existing);return;}if(documents.length>=100){setMessage('Limite de 100 sessions. Exportez et supprimez une ancienne session.');return;}const next=createDemo();demoBaseline.current=snapshot(next);setDocuments(docs=>[...docs,next]);open(next);setStep(.5);setMessage('Démonstration fictive : 25 meubles, 13 sections, 244 pieds.');};
   const addFurniture=(x=0,z=0,type=pending)=>{
     if(!type||!section)return;

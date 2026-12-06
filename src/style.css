@@ -151,3 +151,17 @@ html[data-modality=pointer] button:active:not(:disabled){transform:scale(.985)}
   dialog{max-height:calc(100dvh - 24px);width:calc(100% - 24px)}
   dialog button{min-height:44px}
 }
+
+.kimball-form section{display:grid;gap:12px;min-width:0}
+.kimball-form fieldset{min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px}
+.kimball-form input{width:100%;min-width:0;box-sizing:border-box}
+.kimball-summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.kimball-summary h2,.kimball-summary p,.kimball-summary label{flex:1 1 100%;min-width:0}
+.kimball-summary input{max-width:100%;box-sizing:border-box}
+@media(max-width:700px){
+ .kimball-form .field-pair{grid-template-columns:minmax(0,1fr)}
+ .kimball-form input,.kimball-summary input{font-size:16px;min-height:44px}
+ .kimball-form button,.kimball-summary button{min-height:44px}
+ .kimball-summary button{flex:1 1 140px;white-space:normal}
+ .scene-toolbar{flex-wrap:wrap}
+}

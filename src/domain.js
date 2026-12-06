@@ -44,7 +44,7 @@ export function createDemo() {
   const palette=[['Noir','#25272b'],['Beige','#d4c0a3'],['Rose','#d8a0b0'],['Bleu','#799bb7'],['Écru','#eee8da']];
   project.items=project.items.map((item,i)=>({...item,kimballs:Array.from({length:2+i%3},(_,j)=>{
     const [color,tint]=palette[(i+j)%palette.length];
-    return {group:'Emplacements',code:'DEMO-'+String(i+1).padStart(2,'0')+'-'+(j+1),product:'Démo — '+item.section.split(' — ').pop(),color,tint,sizes:'Taille unique',quantity:6+(i+j)%5*3,price:['8.00','10.00','12.00','15.00'][((i+j)%4)]};
+    return {group:'Emplacements',code:'212'+String(90000+i*4+j).padStart(5,'0'),product:'Démo — '+item.section.split(' — ').pop(),color,tint,sizes:'Taille unique',quantity:6+(i+j)%5*3,price:['8.00','10.00','12.00','15.00'][((i+j)%4)]};
   })}));
   return project;
 }

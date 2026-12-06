@@ -4,7 +4,7 @@ import {demo} from './demo.js';
 
 export {catalog, departments};
 export const catalogById = Object.fromEntries(catalog.map(entry => [entry.id, entry]));
-export const colors = ['#72967a','#bcaa84','#a0b4c0','#b792a3','#a1a175','#85a4a2','#b88d71','#9a99b7','#99af77','#81a4bb','#c1a273','#ab8c96','#7f9e7c','#a8b391','#8fabb0','#b5a9bf','#c0ac9a','#8fb0a1','#af9d7d','#9bafbc'];
+export const colors = ['#007AFF','#00A6C7','#7856FF','#E97800','#E82D60','#169B55','#B64ACB','#007F9B','#D34F23','#5264D9','#008B80','#B87900','#C43C89','#428C00','#A34516','#4054B2','#C52635','#008BCE','#7C35A8','#65752B'];
 const legacy = {'Département 04':['04 034 — Robes'], 'Sacs femmes':['Cross body bags','Tote bags','Backpacks'], 'Chaussures femmes':['07 002 — Heels.','Baskets','Bottes','Chaussures plates']};
 export function uid() {
   if(typeof globalThis.crypto.randomUUID==='function')return 'dep-'+globalThis.crypto.randomUUID();

@@ -110,5 +110,5 @@ export function walkwayRects(project){
 
 export function validKimballs(rows){
   const bounded=(v,n)=>typeof v==='string'&&v.length<=n;
-  return rows===undefined||Array.isArray(rows)&&rows.length<=200&&rows.every(r=>r&&['Descentes','Face A','Face B','TG 1','TG 2','TG','Emplacements'].includes(r.group)&&bounded(r.code,40)&&bounded(r.product,120)&&bounded(r.color,60)&&bounded(r.sizes,120)&&typeof r.tint==='string'&&/^#[0-9a-f]{6}$/i.test(r.tint)&&bounded(r.price,20)&&(r.price===''||/^\\d+(\\.\\d{1,2})?$/.test(r.price)&&Number.isFinite(Number(r.price))));
+  return rows===undefined||Array.isArray(rows)&&rows.length<=200&&rows.every(r=>r&&['Descentes','Face A','Face B','TG 1','TG 2','TG','Emplacements'].includes(r.group)&&bounded(r.code,40)&&bounded(r.product,120)&&bounded(r.color,60)&&bounded(r.sizes,120)&&typeof r.tint==='string'&&/^#[0-9a-f]{6}$/i.test(r.tint)&&bounded(r.price,20)&&(r.price===''||/^\d+(\.\d{1,2})?$/.test(r.price)&&Number.isFinite(Number(r.price))));
 }

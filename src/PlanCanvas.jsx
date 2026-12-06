@@ -30,7 +30,7 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
         const color=sectionColor(item.section,project.category);ctx.lineWidth=item.id===selected?2.5:1;poly(corners,color+'55',item.id===selected?'#007b9d':'#92aab4');
         if(view==='3')renderFurniture(ctx,item,catalogById[item.type],projectPoint,yaw,color);
         const center=projectPoint(item.x,view==='3'?item.h+.2:0,item.z);
-        ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#fffffff0';ctx.strokeText(catalogById[item.type].name,center[0],center[1]-5);ctx.fillStyle='#244757';ctx.fillText(catalogById[item.type].name,center[0],center[1]-5);
+        ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#fffffff0';ctx.strokeText((item.name || catalogById[item.type].name),center[0],center[1]-5);ctx.fillStyle='#244757';ctx.fillText((item.name || catalogById[item.type].name),center[0],center[1]-5);
         engine.current.polygons.push({id:item.id,corners,center:projectPoint(item.x,view==='3'?item.h*.5:0,item.z)});
       }
     };

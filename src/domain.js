@@ -27,11 +27,12 @@ export function sectionColor(section, category) {
 }
 export function validDoc(doc) {
   if (!doc || typeof doc.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(doc.id) || typeof doc.name !== 'string' || !doc.name.trim() || doc.name.length > 80 || !departments.some(dep => dep.key === doc.category) || !['width','depth'].every(key => Number.isFinite(doc[key]) && doc[key] >= 3 && doc[key] <= 60) || !Array.isArray(doc.items) || doc.items.length > 300) return false;
+  if(doc.spacing!==undefined&&(!doc.spacing||typeof doc.spacing.enabled!=='boolean'||!Number.isFinite(doc.spacing.min)||doc.spacing.min<1.4||doc.spacing.min>5||!['warn','block'].includes(doc.spacing.mode)))return false;
   if(doc.walkway!==undefined&&!validWalkway(doc.walkway))return false;
   const allowed = sectionOptions(doc.category, [], true);
   return new Set(doc.items.map(item => item?.id)).size === doc.items.length && doc.items.every(item => item && Number.isFinite(item.id) && Object.hasOwn(catalogById,item.type) && (item.name === undefined || typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 80) && validKimballs(item.kimballs) && ['x','z','r','l','d','h'].every(key => Number.isFinite(item[key])) && Math.abs(item.x) <= 60 && Math.abs(item.z) <= 60 && item.r >= 0 && item.r < 360 && item.l >= .1 && item.l <= 10 && item.d >= .1 && item.d <= 10 && item.h >= .1 && item.h <= 5 && allowed.includes(item.section) && (item.footageOverride === undefined || Number.isFinite(item.footageOverride) && item.footageOverride >= 0 && item.footageOverride <= 10000) && (!item.second || allowed.includes(item.second) && item.second !== item.section && Number.isFinite(item.share) && item.share >= 0 && item.share <= feet(item)));
 }
-export function snapshot(doc) { const {id,name,category,width,depth,items,walkway} = doc; return JSON.stringify({id,name,category,width,depth,items,walkway}); }
+export function snapshot(doc) { const {id,name,category,width,depth,items,walkway,spacing} = doc; return JSON.stringify({id,name,category,width,depth,items,walkway,spacing}); }
 export const isDirty = (doc, saved) => !!doc && (!saved || snapshot(doc) !== snapshot(saved));
 export function newProject(category = departments[0].key, width = 10, depth = 8) {
   const dep = departments.find(entry => entry.key === category);
@@ -72,6 +73,7 @@ export function placeItem(item, project, x, z, snap = true, step = 1) {
   };
   const next={...item,x:fit(x,project.width / 2,extentX),z:fit(z,project.depth / 2,extentZ)};
   if(walkwayRects(project).some(r=>next.x+extentX>r.x1&&next.x-extentX<r.x2&&next.z+extentZ>r.z1&&next.z-extentZ<r.z2))throw new Error('Ce mobilier empiète sur le Walk Way.');
+  if(project.spacing?.enabled&&project.spacing.mode==='block'&&nearestFurniture(next,project).distance+1e-8<project.spacing.min)throw new Error('Distance minimale entre mobiliers : '+project.spacing.min.toFixed(2)+' m.');
   return next;
 }
 export function readProjects(storage) {
@@ -126,3 +128,14 @@ export function kimballTotals(rows=[]){
 }
 export const euro=cents=>(cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 export const kimballValue=rows=>{const t=kimballTotals(rows);return euro(t.cents)+(t.missing?' (prix manquants)':'');};
+
+export function furnitureDistance(a,b){
+ const corners=o=>{const t=o.r*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[o.x+u*o.l/2*c-v*o.d/2*s,o.z+u*o.l/2*s+v*o.d/2*c]);};
+ const A=corners(a),B=corners(b),edges=p=>p.map((v,i)=>[v,p[(i+1)%4]]);
+ const axes=[...edges(A),...edges(B)].map(([p,q])=>[q[1]-p[1],p[0]-q[0]]);
+ const separated=axes.some(axis=>{const project=p=>p.map(v=>v[0]*axis[0]+v[1]*axis[1]);const x=project(A),y=project(B);return Math.max(...x)<Math.min(...y)||Math.max(...y)<Math.min(...x);});
+ if(!separated)return 0;
+ const pointSegment=(p,[u,v])=>{const x=v[0]-u[0],y=v[1]-u[1],t=Math.max(0,Math.min(1,((p[0]-u[0])*x+(p[1]-u[1])*y)/(x*x+y*y)));return Math.hypot(p[0]-u[0]-t*x,p[1]-u[1]-t*y);};
+ return Math.min(...A.flatMap(p=>edges(B).map(e=>pointSegment(p,e))),...B.flatMap(p=>edges(A).map(e=>pointSegment(p,e))));
+}
+export function nearestFurniture(item,project){let distance=Infinity,other=null;for(const candidate of project.items){if(candidate.id===item.id)continue;const d=furnitureDistance(item,candidate);if(d<distance){distance=d;other=candidate;}}return {distance,other};}

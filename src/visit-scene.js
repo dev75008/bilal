@@ -22,7 +22,7 @@ export function createVisitScene(project) {
   const geometries=new Set(),extraMaterials=new Set(),extraTextures=new Set(),batches=new Map(),transform=new THREE.Object3D();
   const keep=geometry=>{geometries.add(geometry);return geometry;};
   const box=keep(new THREE.BoxGeometry(1,1,1)),rounded=keep(new RoundedBoxGeometry(1,1,1,2,.055)),tube=keep(new THREE.CylinderGeometry(.5,.5,1,12));
-  const ceilingHeight=Math.max(3.5,...project.items.map(item=>item.h+.8));
+  const ceilingHeight=Math.max(3.5,...project.items.filter(item=>catalogById[item.type].family!=='column').map(item=>item.h+.8));
   const instance=(geometry,material,position,scale,rotation=new THREE.Euler(),dressing=false,product=null)=>{
     const key=geometry.uuid+material.uuid+(dressing?'d':'f')+(product?product.type+product.audience:'');
     if(!batches.has(key))batches.set(key,{geometry,material,matrices:[],dressing,product,sections:new Set()});
@@ -70,7 +70,7 @@ export function createVisitScene(project) {
   for(const [itemIndex,item] of project.items.entries()){
     const def=catalogById[item.type],angle=item.r*Math.PI/180;
     const world=(x,y,z)=>new THREE.Vector3(item.x+x*Math.cos(angle)-z*Math.sin(angle),y,item.z+x*Math.sin(angle)+z*Math.cos(angle));
-    const fixtureParts=buildFurnitureParts(item,def);
+    const fixtureParts=buildFurnitureParts(def.family==='column'?{...item,h:ceilingHeight}:item,def);
     for(const part of fixtureParts){
       const material=materialForPart(part,materials);let geometry=rounded,scale,rotation=new THREE.Euler(0,-angle,0);
       if(part.cylinder){
@@ -90,6 +90,7 @@ export function createVisitScene(project) {
       }
       instance(geometry,material,world(part.x,part.y+part.h/2,part.z),scale,rotation);
     }
+    if(def.family==='column')continue;
     const display=productDisplay(project,item,def,fixtureParts,modelFor,itemIndex);
     for(const support of display.supports)instance(rounded,materials.white,world(support.x,support.y,support.z),new THREE.Vector3(support.w,support.h,support.d),new THREE.Euler(0,-angle,0),true);
     for(const placement of display.placements){

@@ -49,6 +49,10 @@ export function createProductModels(keep,rounded,tube,materials) {
         block(0,height*.47,.019,.007,height*.78,.004,materials.white);
         for(let index=0;index<4;index++)ball(0,.13+index*.105,.023,.006,.006,.004,materials.dark);
       }
+      if(['tshirt','sweater','shirt','jacket'].includes(type)){
+        block(0,.025,.018,.29,.018,.006,fabric);
+        if(type==='tshirt'||type==='sweater')block(-.085,.45,.022,.055,.018,.005,materials.white);
+      }
       if(type==='pyjamas'){const bottom=silhouette('shorts');add(bottom,fabric,.26,0,.01,.6,.6,.6);width+=.3;}
     }else if(footwear.has(type)){
       width=.27;depth=.29;height=type==='boots'?.34:type==='heels'?.16:.12;
@@ -60,7 +64,10 @@ export function createProductModels(keep,rounded,tube,materials) {
           if(type==='sandals'){block(x,.073,-.095,.09,.014,.018);block(x-.042,.049,-.08,.012,.06,.05);block(x+.042,.049,-.08,.012,.06,.05);}
         }else{
           ball(x,.062,.017,.047,.041,.105);block(x,.095,-.047,.042,.018,.075);
-          if(type==='trainers')for(let lace=0;lace<4;lace++)block(x,.108,-.065+lace*.02,.047,.004,.004,materials.white);
+          if(type==='trainers'){
+            block(x,.027,.015,.096,.018,.21,materials.white);
+            for(let lace=0;lace<4;lace++)block(x,.108,-.065+lace*.02,.047,.004,.004,materials.white);
+          }
           if(type==='boots')add(cylinder,fabric,x,.224,-.065,.095,.21,.09);
           if(type==='heels'){block(x,.045,-.09,.021,.09,.025,materials.dark);block(x,.085,-.09,.083,.035,.04);}
         }

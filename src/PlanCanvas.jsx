@@ -55,7 +55,7 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
           const label=n+' emplacement(s) · '+new Set(rows.map(r=>r.code.trim()).filter(Boolean)).size+' réf.';
           ctx.strokeText(label,center[0],center[1]+12);ctx.fillText(label,center[0],center[1]+12);
         }
-        if(showValue&&item.kimballs?.length){ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.fillStyle='#244757';const value=kimballValue(item.kimballs);ctx.strokeText(value,center[0],center[1]+12);ctx.fillText(value,center[0],center[1]+12);}
+        if(showValue&&item.kimballs?.length){ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.fillStyle='#244757';const value=kimballValue(item.kimballs);ctx.strokeText(value,center[0],center[1]+12);ctx.fillText(value,center[0],center[1]+12);const count=new Set(item.kimballs.map(r=>r.code.trim()).filter(Boolean)).size;const detail=count+' réf.';ctx.strokeText(detail,center[0],center[1]+26);ctx.fillText(detail,center[0],center[1]+26);}
         ctx.font='600 12px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#fffffff0';ctx.strokeText((item.name || catalogById[item.type].name),center[0],center[1]-5);ctx.fillStyle='#244757';ctx.fillText((item.name || catalogById[item.type].name),center[0],center[1]-5);
         engine.current.polygons.push({id:item.id,corners,center:projectPoint(item.x,view==='3'?item.h*.5:0,item.z)});
       }

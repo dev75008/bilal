@@ -4,7 +4,7 @@ import {catalogById, sectionColor, placeItem, walkwayRects} from './domain.js';
 import {renderFurniture} from './renderer.js';
 
 export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,onSelect=()=>{},onPlace=()=>{},onMove=()=>{},onError=()=>{},interactive=true,orbitOnly=false,showKimballs=false,showValue=false}) {
-  const ref = useRef(null), camera = useRef({yaw:-.65,zoom:1}), gesture = useRef(null), latest = useRef(null);
+  const ref = useRef(null), camera = useRef({yaw:-.65,zoom:1,panX:0,panY:0}), gesture = useRef(null), latest = useRef(null), pointers = useRef(new Map());
   latest.current = {project,view,selected,pending,snap,step,onSelect,onPlace,onMove,onError,showKimballs,showValue};
   const engine = useRef({});
   useEffect(() => {
@@ -15,9 +15,9 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
       const width = canvas.clientWidth, height = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1,2);
       if (!width || !height) return;
       canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); ctx.setTransform(ratio,0,0,ratio,0,0);
-      const {yaw,zoom} = camera.current, scale = Math.min(width / (project.width + 5), height / (project.depth + 5)) * zoom;
-      const projectPoint = (x,y,z) => [width / 2 + (x * Math.cos(yaw) - z * Math.sin(yaw)) * scale, height * .53 + ((x * Math.sin(yaw) + z * Math.cos(yaw)) * (view === '2' ? 1 : .52) - (view === '2' ? 0 : y * .85)) * scale];
-      engine.current.ground = (x,y) => {const u=(x-width/2)/scale,v=(y-height*.53)/scale/(view==='2'?1:.52);return [u*Math.cos(yaw)+v*Math.sin(yaw),-u*Math.sin(yaw)+v*Math.cos(yaw)];};
+      const {yaw,zoom,panX,panY} = camera.current, scale = Math.min(width / (project.width + 5), height / (project.depth + 5)) * zoom;
+      const projectPoint = (x,y,z) => [width / 2 + panX + (x * Math.cos(yaw) - z * Math.sin(yaw)) * scale, height * .53 + panY + ((x * Math.sin(yaw) + z * Math.cos(yaw)) * (view === '2' ? 1 : .52) - (view === '2' ? 0 : y * .85)) * scale];
+      engine.current.ground = (x,y) => {const u=(x-width/2-panX)/scale,v=(y-height*.53-panY)/scale/(view==='2'?1:.52);return [u*Math.cos(yaw)+v*Math.sin(yaw),-u*Math.sin(yaw)+v*Math.cos(yaw)];};
       const poly = (points,fill,stroke) => {ctx.beginPath();points.forEach((point,i)=>i?ctx.lineTo(...point):ctx.moveTo(...point));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.stroke();};
       const rx=project.width/2, rz=project.depth/2;
       ctx.clearRect(0,0,width,height);poly([projectPoint(-rx,0,-rz),projectPoint(rx,0,-rz),projectPoint(rx,0,rz),projectPoint(-rx,0,rz)],'#f9fcfe','#b6cdd9');
@@ -64,25 +64,49 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
   },[]);
   useEffect(()=>{engine.current.draw?.();},[project,view,selected,pending,step,showKimballs,showValue]);
   const point=event=>{const bounds=ref.current.getBoundingClientRect();return [event.clientX-bounds.left,event.clientY-bounds.top];};
-  const down=event=>{
+  const zoomAt=(x,y,factor,dx=0,dy=0)=>{
+    const c=camera.current, canvas=ref.current, next=Math.max(.4,Math.min(5,c.zoom*factor)), k=next/c.zoom;
+    c.panX=x-canvas.clientWidth/2-(x-canvas.clientWidth/2-c.panX)*k+dx;
+    c.panY=y-canvas.clientHeight*.53-(y-canvas.clientHeight*.53-c.panY)*k+dy;
+    c.zoom=next;engine.current.draw?.();
+  };
+  useEffect(()=>{
+    const canvas=ref.current;
     if(!interactive)return;
+    const wheel=e=>{e.preventDefault();const [x,y]=point(e);zoomAt(x,y,Math.exp(-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1)*.0015));};
+    canvas.addEventListener('wheel',wheel,{passive:false});
+    return()=>canvas.removeEventListener('wheel',wheel);
+  },[interactive]);
+  const down=event=>{
+    if(!interactive||event.button!==0)return;
     const [x,y]=point(event),world=engine.current.ground?.(x,y);if(!world)return;
+    if(event.pointerType==='touch'&&!pending){pointers.current.set(event.pointerId,[x,y]);if(pointers.current.size>1){gesture.current={kind:'pinch'};ref.current.setPointerCapture(event.pointerId);engine.current.draw?.();return;}}
     if(pending){if(Math.abs(world[0])<=project.width/2&&Math.abs(world[1])<=project.depth/2)onPlace(...world);return;}
     const inside=(points)=>{let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
     const hit=!orbitOnly&&[...(engine.current.polygons||[])].reverse().find(p=>inside(p.corners)||Math.hypot(x-p.center[0],y-p.center[1])<20);
     if(hit){const item=project.items.find(item=>item.id===hit.id);onSelect(hit.id);gesture.current={kind:'move',item,dx:item.x-world[0],dz:item.z-world[1],start:[x,y]};}
-    else gesture.current={kind:'orbit',x,yaw:camera.current.yaw};
+    else gesture.current=event.shiftKey&&view==='3'?{kind:'orbit',x,yaw:camera.current.yaw}:{kind:'pan',x,y,panX:camera.current.panX,panY:camera.current.panY};
     ref.current.setPointerCapture(event.pointerId);
   };
   const move=event=>{
     const drag=gesture.current;if(!drag)return;const [x,y]=point(event);
-    if(drag.kind==='orbit'){if(view==='3')camera.current.yaw=drag.yaw+(x-drag.x)*.008;}
+    if(pointers.current.has(event.pointerId)){
+      const before=[...pointers.current.values()];pointers.current.set(event.pointerId,[x,y]);
+      const after=[...pointers.current.values()];
+      if(drag.kind==='pinch'&&before.length===2&&after.length===2){
+        const mid=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],dist=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+        const a=mid(before),b=mid(after);zoomAt(...a,dist(after)/Math.max(1,dist(before)),b[0]-a[0],b[1]-a[1]);return;
+      }
+    }
+    if(drag.kind==='pinch')return;
+    if(drag.kind==='pan'){camera.current.panX=drag.panX+x-drag.x;camera.current.panY=drag.panY+y-drag.y;}
+    else if(drag.kind==='orbit'){if(view==='3')camera.current.yaw=drag.yaw+(x-drag.x)*.008;}
     else if(Math.hypot(x-drag.start[0],y-drag.start[1])>5){const world=engine.current.ground(x,y);try{drag.preview=placeItem(drag.item,project,world[0]+drag.dx,world[1]+drag.dz,snap,step);}catch(error){onError(error.message);}}
     engine.current.draw?.();
   };
-  const up=()=>{const drag=gesture.current;gesture.current=null;if(drag?.preview)onMove(drag.preview);engine.current.draw?.();};
+  const up=event=>{pointers.current.delete(event.pointerId);const drag=gesture.current;gesture.current=null;if(drag?.preview)onMove(drag.preview);engine.current.draw?.();};
   return <div className="plan-surface">
-    <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{gesture.current=null;engine.current.draw?.();}} aria-label={interactive?'Plan du département. Les meubles sont aussi accessibles dans la liste sous le plan.':'Aperçu du plan'} />
-    {interactive&&<div className="zoom-controls"><button type="button" aria-label="Réduire le zoom" onClick={()=>{camera.current.zoom=Math.max(.4,camera.current.zoom-.15);engine.current.draw();}}>−</button><button type="button" onClick={()=>{camera.current={yaw:-.65,zoom:1};engine.current.draw();}}>Recentrer</button><button type="button" aria-label="Augmenter le zoom" onClick={()=>{camera.current.zoom=Math.min(2.5,camera.current.zoom+.15);engine.current.draw();}}>+</button></div>}
+    <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} style={interactive?{touchAction:'none'}:undefined} onPointerCancel={()=>{pointers.current.clear();gesture.current=null;engine.current.draw?.();}} aria-label={interactive?'Plan du département. Les meubles sont aussi accessibles dans la liste sous le plan.':'Aperçu du plan'} />
+    {interactive&&<div className="zoom-controls"><button type="button" aria-label="Réduire le zoom" onClick={()=>{camera.current.zoom=Math.max(.4,camera.current.zoom-.15);engine.current.draw();}}>−</button><button type="button" onClick={()=>{camera.current={yaw:-.65,zoom:1,panX:0,panY:0};engine.current.draw();}}>Recentrer</button><button type="button" aria-label="Augmenter le zoom" onClick={()=>{camera.current.zoom=Math.min(5,camera.current.zoom+.15);engine.current.draw();}}>+</button></div>}
   </div>;
 }

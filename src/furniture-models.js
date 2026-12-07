@@ -16,6 +16,7 @@ export const buildFurnitureParts=function(m,def){
  const frame=(shelfCount=0)=>{base();for(const x of [-.46,.46]){B(x,.06,0,.035,.9,.04,metal);B(x,.03,0,.04,.025,.95,metal);}beam(.96);if(shelfCount)shelves(shelfCount,.1,.55);};
  const table=(levels=3,color=c)=>{posts(.92);shelves(levels,.12,.92,color);wheels();};
  const cyl=(x,y,z,r,h,color=c,topRadius=r)=>parts.push({x:x*m.l,y:y*m.h,z:z*m.d,r:r*Math.min(m.l,m.d),h:h*m.h,topRadius:topRadius*Math.min(m.l,m.d),color,cylinder:true});
+ if(f==='column'){const side=m.l;parts.push({x:0,y:0,z:0,w:side,h:Math.max(3.5,m.h),d:side,color:'#deded9'});return parts;}
  const family=f;
  if(['rail','singleRail','fourArm','suspended','doubleRail'].includes(f)){
   const modules=Math.max(1,def.modules||1);wheels();
@@ -25,7 +26,7 @@ export const buildFurnitureParts=function(m,def){
   else if(f==='doubleRail'){for(let j=0;j<(def.column>='DO'?3:2);j++){const x=-.45+j*.9/(def.column>='DO'?2:1);for(const z of [-.36,.36])B(x,.04,z,.035,.9,.035,metal);B(x,.9,0,.035,.025,.85,metal);}for(const z of [-.36,.36])B(0,.9,z,.95,.025,.035,metal);shelf(.45,.95,.7);}
   else{for(let j=0;j<=modules;j++){const x=-.32+j*.64/modules;B(x,.04,0,.035,.88,.035,metal);B(x,.04,0,.04,.03,.85,metal);}for(const y of [.5,.9]){B(0,y,0,.95,.028,.035,metal);const bars=Math.max(3,Math.round(((def.footage||10)+2)/4));for(let j=0;j<bars;j++)B(-.42+j*.84/(bars-1),y,0,.025,.025,.95,metal);}}
  }
- else if(['frame','frameShelf','panel','slat','peg','meshPanel','curvedPanel','column'].includes(f)){
+ else if(['frame','frameShelf','panel','slat','peg','meshPanel','curvedPanel'].includes(f)){
   wheels();base();let modules=def.modules||1;
   for(let i=0;i<=modules;i++)B(-.46+i*.92/modules,.05,0,.025,.9,.04,metal);beam(.96);
   if(f==='frameShelf')shelves(2,.15,.5);
@@ -34,7 +35,6 @@ export const buildFurnitureParts=function(m,def){
   if(f==='peg'){panel(0,0,.95,.85);for(let x=-.4;x<=.41;x+=.16)for(let y=.2;y<.9;y+=.14)B(x,y,0,.015,.012,.85,metal);}
   if(f==='meshPanel')mesh(0,0,.95,.88);
   if(f==='curvedPanel'){for(let x=-.45;x<.5;x+=.3){panel(x,0,.28,.7+(.45-Math.abs(x))*.4);for(let y=.2;y<.8;y+=.15)B(x,y,.14,.12,.015,.28,metal);}}
-  if(f==='column'){B(0,0,0,.7,1,.7);for(const z of [-.38,.38]){panel(0,z,.8,.95);slats(0,z,.8,.9);for(let y=.2;y<.9;y+=.17)B(0,y,z,.85,.025,.3);}}
  }
  else if(['table','woodTable','goalTable','shoeTable','cubbyTable','denimTable','stepTable','plinth','pedestal','luggage','collection'].includes(f)){
   if(f==='plinth'){if(def.column==='CH'||def.column==='CQ'){for(let i=0;i<3;i++)B(0,.03+i*.28,0,1-i*.12,.26,1-i*.12);}else B(0,0,0,1,.3,1,dark);}

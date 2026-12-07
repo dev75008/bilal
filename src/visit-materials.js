@@ -25,12 +25,12 @@ export function createVisitMaterials(width,depth) {
   const fabricBump=keep(texture(128,(x,y)=>{const value=125+((x%4<2?1:-1)+(y%4<2?1:-1))*15;return [value,value,value];},THREE.NoColorSpace,5));
   const materials={
     floor:new THREE.MeshPhysicalMaterial({map:stone,bumpMap:stoneBump,bumpScale:.006,roughness:.32,metalness:0,clearcoat:.18,clearcoatRoughness:.4}),
-    white:new THREE.MeshPhysicalMaterial({color:'#edece7',roughness:.38,metalness:.04,clearcoat:.2,clearcoatRoughness:.35}),
-    metal:new THREE.MeshStandardMaterial({color:'#aeb9bd',metalness:.94,roughness:.2}),
+    white:new THREE.MeshPhysicalMaterial({color:'#faf8f3',roughness:.38,metalness:.04,clearcoat:.2,clearcoatRoughness:.35}),
+    metal:new THREE.MeshStandardMaterial({color:'#c2cbd0',metalness:.75,roughness:.28}),
     wood:new THREE.MeshStandardMaterial({map:oak,bumpMap:woodBump,bumpScale:.002,roughness:.5,metalness:0}),
-    dark:new THREE.MeshStandardMaterial({color:'#343b3c',roughness:.65,metalness:.22}),
+    dark:new THREE.MeshStandardMaterial({color:'#303c48',roughness:.65,metalness:.22}),
     glass:new THREE.MeshPhysicalMaterial({color:'#edf6f4',roughness:.08,metalness:0,transmission:.82,thickness:.012,ior:1.49,transparent:true,opacity:.65,side:THREE.DoubleSide}),
-    wall:new THREE.MeshStandardMaterial({color:'#e9e7e1',roughness:.9}),
+    wall:new THREE.MeshStandardMaterial({color:'#f5f0e8',roughness:.9}),
     ceiling:new THREE.MeshStandardMaterial({color:'#f2f0e9',roughness:.86}),
     grout:new THREE.MeshStandardMaterial({color:'#aaa99e',roughness:.9}),
     light:new THREE.MeshStandardMaterial({color:'#fff9ed',emissive:'#fff1cf',emissiveIntensity:4,roughness:.3,toneMapped:false}),

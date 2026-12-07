@@ -122,8 +122,8 @@ export default function App() {
     try{const next=placeItem({...item,id:Math.max(0,...project.items.map(entry=>entry.id))+1},project,item.x+.5,item.z+.5,snap,step);if(change({...project,items:[...project.items,next]}))setSelected(next.id);}catch(error){setMessage(error.message);}
   };
   const exportKimballs=()=>{
-    const rows=[['Mobilier','Section','Produit n°','Kimball','Produit','Couleur','Tailles','Prix unitaire (€)','Quantité','Valeur (€)']];
-    project.items.forEach(x=>{(x.kimballs||[]).forEach((r,i)=>{rows.push([x.name||catalogById[x.type].name,x.section,i+1,r.code,r.product,r.color,r.sizes,r.price,kimballQuantity(r),kimballCents(r)===null?'':(kimballCents(r)/100).toFixed(2)]);});});
+    const rows=[['Mobilier','Section','Produit n°','Kimball','Produit','Couleur','Prix unitaire (€)','Quantité','Valeur (€)']];
+    project.items.forEach(x=>{(x.kimballs||[]).forEach((r,i)=>{rows.push([x.name||catalogById[x.type].name,x.section,i+1,r.code,r.product,r.color,r.price,kimballQuantity(r),kimballCents(r)===null?'':(kimballCents(r)/100).toFixed(2)]);});});
     const url=URL.createObjectURL(buildKimballWorkbook(rows));const a=document.createElement('a');a.href=url;a.download='Footplan-Kimball.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
   const printKimballs=()=>{

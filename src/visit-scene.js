@@ -17,7 +17,7 @@ function label(text,color,width=512,height=128) {
 }
 
 export function createVisitScene(project) {
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#e7e7df');scene.fog=new THREE.Fog('#e7e7df',Math.max(project.width,project.depth)*1.2,Math.max(project.width,project.depth)*3);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#f1eee8');scene.fog=new THREE.Fog('#f1eee8',Math.max(project.width,project.depth)*1.2,Math.max(project.width,project.depth)*3);
   const resources=createVisitMaterials(project.width,project.depth),{materials}=resources;
   const geometries=new Set(),extraMaterials=new Set(),extraTextures=new Set(),batches=new Map(),transform=new THREE.Object3D();
   const keep=geometry=>{geometries.add(geometry);return geometry;};
@@ -55,14 +55,14 @@ export function createVisitScene(project) {
     addBox(.68,.045,1.7,x,ceilingHeight-.055,z,materials.trim,{shadow:false});
     addBox(.58,.018,1.58,x,ceilingHeight-.086,z,materials.light,{shadow:false});
   }
-  const fill=new THREE.HemisphereLight('#edf4ff','#a19684',1.1);scene.add(fill);
-  const keyLight=new THREE.DirectionalLight('#fff3df',2.5);keyLight.position.set(project.width*.25,ceilingHeight+5,project.depth*.5+4);keyLight.target.position.set(0,0,-project.depth*.15);keyLight.castShadow=true;
+  const fill=new THREE.HemisphereLight('#f4f8ff','#b8a58d',1.35);scene.add(fill);
+  const keyLight=new THREE.DirectionalLight('#fff5e8',2.8);keyLight.position.set(project.width*.25,ceilingHeight+5,project.depth*.5+4);keyLight.target.position.set(0,0,-project.depth*.15);keyLight.castShadow=true;
   const extent=Math.max(project.width,project.depth)*.7;Object.assign(keyLight.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:.1,far:Math.max(40,extent*5)});
   keyLight.shadow.camera.updateProjectionMatrix();
   keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.bias=-.00008;keyLight.shadow.normalBias=.025;keyLight.shadow.radius=3;
   scene.add(keyLight,keyLight.target);lights.push(keyLight);
   for(const [x,z] of [[-project.width*.24,-project.depth*.23],[project.width*.24,project.depth*.23]]){
-    const light=new THREE.RectAreaLight('#fff8eb',5,Math.max(2,project.width*.4),Math.max(2,project.depth*.4));light.position.set(x,ceilingHeight-.16,z);light.lookAt(x,0,z);scene.add(light);
+    const light=new THREE.RectAreaLight('#fff9f1',5.5,Math.max(2,project.width*.4),Math.max(2,project.depth*.4));light.position.set(x,ceilingHeight-.16,z);light.lookAt(x,0,z);scene.add(light);
   }
   const dressingGroup=new THREE.Group();dressingGroup.name='Articles de démonstration';scene.add(dressingGroup);
   const modelFor=createProductModels(keep,rounded,tube,materials);
@@ -116,7 +116,7 @@ export function createVisitScene(project) {
   }
   const brandMap=label('PRIMARK   /   '+project.name,'#007c9e',1024,128);
   if(brandMap){extraTextures.add(brandMap);const material=new THREE.MeshStandardMaterial({map:brandMap,roughness:.9});extraMaterials.add(material);const sign=new THREE.Mesh(keep(new THREE.PlaneGeometry(Math.min(project.width*.55,5),.62)),material);sign.position.set(0,ceilingHeight-.65,-project.depth/2+.014);scene.add(sign);}
-  scene.environmentIntensity=.75;
+  scene.environmentIntensity=.85;
   let disposed=false;
   return {scene,dressingGroup,keyLight,ceilingHeight,dispose(){
     if(disposed)return;disposed=true;

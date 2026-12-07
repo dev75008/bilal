@@ -3,7 +3,7 @@ import {productForSection,productForSlot,hangingProducts,railFamilies} from './v
 export function productDisplay(project,item,definition,fixtureParts,modelFor,itemIndex=0) {
   const profiles=[productForSection(project.category,item.section),item.second?productForSection(project.category,item.second):null].filter(Boolean);
   if(!profiles.length||definition.id==='Mur')return {placements:[],supports:[]};
-  const palette=profile=>profile.audience==='men'?['#263b55','#c5b9a3','#425044','#e0dfd8','#55565c']:profile.audience==='baby'?['#c1cfc7','#d4bdc4','#e6dfca']:['#dccbb9','#a77e73','#344b64','#727d6b','#e8e2d6'];
+  const palette=profile=>profile.audience==='men'?['#2456a6','#e2a04b','#26796b','#f2eee5','#a13e51']:profile.audience==='baby'?['#74cbb5','#ef94b5','#f5d36e','#8cb7ed']:profile.audience==='children'?['#e74f67','#347ed1','#f5b934','#35a98a','#a46bd1']:['#e76f91','#b34e86','#2878bd','#299b83','#f2bd50','#f4e8d9'];
   const model=(profile,index)=>{const colors=palette(profile);return modelFor(profile,colors[(itemIndex+Math.floor(index/2))%colors.length]);};
   const supports=[],placements=[];
   if(railFamilies.has(definition.family)&&item.h>.7&&profiles.every(profile=>hangingProducts.has(profile.type))){

@@ -16,7 +16,18 @@ export const buildFurnitureParts=function(m,def){
  const frame=(shelfCount=0)=>{base();for(const x of [-.46,.46]){B(x,.06,0,.035,.9,.04,metal);B(x,.03,0,.04,.025,.95,metal);}beam(.96);if(shelfCount)shelves(shelfCount,.1,.55);};
  const table=(levels=3,color=c)=>{posts(.92);shelves(levels,.12,.92,color);wheels();};
  const cyl=(x,y,z,r,h,color=c,topRadius=r)=>parts.push({x:x*m.l,y:y*m.h,z:z*m.d,r:r*Math.min(m.l,m.d),h:h*m.h,topRadius:topRadius*Math.min(m.l,m.d),color,cylinder:true});
- if(f==='column'){const side=m.l;parts.push({x:0,y:0,z:0,w:side,h:Math.max(3.5,m.h),d:side,color:'#deded9'});return parts;}
+ if(f==='column'){
+  const side=m.l,height=Math.max(3.5,m.h),frame='#f5f4ed',wire='#e4e3dc',edge=side/2-.018;
+  const box=(x,y,z,w,h,d,color)=>parts.push({x,y,z,w,h,d,color});
+  box(0,0,0,side*.78,height,side*.78,'#deded9');
+  for(const x of [-edge,edge])for(const z of [-edge,edge])box(x,0,z,.036,height,.036,frame);
+  const cols=Math.ceil(side/.075),rows=Math.ceil(height/.075);
+  for(const sign of [-1,1]){
+   for(let i=1;i<cols;i++){const a=-edge+2*edge*i/cols;box(a,0,sign*edge,.005,height,.005,wire);box(sign*edge,0,a,.005,height,.005,wire);}
+   for(let i=0;i<=rows;i++){const y=Math.min(height-.005,i*height/rows);box(0,y,sign*edge,2*edge,.005,.005,wire);box(sign*edge,y,0,.005,.005,2*edge,wire);}
+  }
+  return parts;
+ }
  const family=f;
  if(['rail','singleRail','fourArm','suspended','doubleRail'].includes(f)){
   const modules=Math.max(1,def.modules||1);wheels();

@@ -47,7 +47,9 @@ test('parcours React : démo, modification, annulation, sauvegarde et rechargeme
     await click('Fermer');
     await click('Accueil');await act(async()=>document.querySelector('.home-action').click());
     const departmentForm=document.querySelector('dialog form');assert(departmentForm);await act(async()=>departmentForm.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
-    const sections=document.querySelector('.inspector select');sections.value=sections.options[1].value;await act(async()=>sections.dispatchEvent(new dom.window.Event('change',{bubbles:true})));
+    // A previous selection may persist in the panel tab when opening a new session.
+    await click('Catalogue');
+    const sections=document.querySelector('.inspector select');assert(sections,'Sélecteur de section absent');sections.value=sections.options[1].value;await act(async()=>sections.dispatchEvent(new dom.window.Event('change',{bubbles:true})));
     const r1=[...document.querySelectorAll('.catalog-card')].find(card=>card.querySelector('h3').textContent==='R1');await act(async()=>[...r1.querySelectorAll('button')].find(button=>button.textContent==='Placer').click());
     await click('Placer au centre');assert.match(document.querySelector('.furniture-list').textContent,/1/);assert.match(document.querySelector('.allocation-heading').textContent,/10/);
     await click('Tourner +90°');await click('Dupliquer');assert.match(document.querySelector('.furniture-list').textContent,/2/);

@@ -21,6 +21,14 @@ test('parcours React : démo, modification, annulation, sauvegarde et rechargeme
     await click('Explorer la démo D1');assert.match(document.body.textContent,/25 mobiliers/);assert.match(document.body.textContent,/244/);
     const list=document.querySelector('.furniture-list');await act(async()=>list.querySelector('button').click());await click('Dupliquer');assert.match(list.textContent,/26/);
     await click('Annuler');assert.match(list.textContent,/25/);await click('Rétablir');assert.match(list.textContent,/26/);await click('Annuler');
+    await act(async()=>list.querySelector('button').click());
+    const manage=[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('Gérer les Kimball'));assert(manage);await act(async()=>manage.click());
+    const kimballForm=document.querySelector('.kimball-form');assert(kimballForm);
+    assert(kimballForm.querySelector('button[type="submit"]'));
+    await click('Enregistrer les Kimball');
+    assert.equal(document.querySelector('.kimball-form'),null);
+    await click('2D');assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='2D').getAttribute('aria-pressed'),'true');
+    await click('3D');assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='3D').getAttribute('aria-pressed'),'true');
     await click('Enregistrer');const form=document.querySelector('dialog form');assert(form);form.elements.namedItem('name').value='D1 — React';await act(async()=>form.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
     assert.equal(JSON.parse(localStorage.getItem('atelier-footage-v2')).departments[0].name,'D1 — React');assert.equal(JSON.parse(localStorage.getItem('atelier-footage-v2')).departments[0].items.length,25);
     await click('Accueil');assert.match(document.querySelector('.saved-grid').textContent,/D1 — React/);

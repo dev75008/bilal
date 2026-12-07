@@ -1,10 +1,11 @@
 import {kimballValue} from './domain.js';
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {catalogById, sectionColor, placeItem, walkwayRects} from './domain.js';
 import {renderFurniture} from './renderer.js';
 
 export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,onSelect=()=>{},onPlace=()=>{},onMove=()=>{},onError=()=>{},interactive=true,orbitOnly=false,showKimballs=false,showValue=false}) {
   const ref = useRef(null), camera = useRef({yaw:-.65,zoom:1,panX:0,panY:0}), gesture = useRef(null), latest = useRef(null), pointers = useRef(new Map());
+  const [pivot,setPivot]=useState(false);
   latest.current = {project,view,selected,pending,snap,step,onSelect,onPlace,onMove,onError,showKimballs,showValue};
   const engine = useRef({});
   useEffect(() => {
@@ -78,14 +79,16 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
     return()=>canvas.removeEventListener('wheel',wheel);
   },[interactive]);
   const down=event=>{
-    if(!interactive||(event.button!=null&&event.button!==0))return;
+    if(!interactive||(event.button!=null&&event.button!==0&&event.button!==2))return;
+    if(event.button===2&&pending)return;
     const [x,y]=point(event),world=engine.current.ground?.(x,y);if(!world)return;
     if(event.pointerType==='touch'&&!pending){pointers.current.set(event.pointerId,[x,y]);if(pointers.current.size>1){gesture.current={kind:'pinch'};ref.current.setPointerCapture(event.pointerId);engine.current.draw?.();return;}}
     if(pending){if(Math.abs(world[0])<=project.width/2&&Math.abs(world[1])<=project.depth/2)onPlace(...world);return;}
     const inside=(points)=>{let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
     const hit=!orbitOnly&&[...(engine.current.polygons||[])].reverse().find(p=>inside(p.corners)||Math.hypot(x-p.center[0],y-p.center[1])<20);
+    if(event.button===2&&hit)return;
     if(hit){const item=project.items.find(item=>item.id===hit.id);onSelect(hit.id);gesture.current={kind:'move',item,dx:item.x-world[0],dz:item.z-world[1],start:[x,y]};}
-    else gesture.current=(orbitOnly||event.shiftKey)&&view==='3'?{kind:'orbit',x,yaw:camera.current.yaw}:{kind:'pan',x,y,panX:camera.current.panX,panY:camera.current.panY};
+    else gesture.current=(event.button===2||pivot||((orbitOnly||event.shiftKey)&&view==='3'))?{kind:'orbit',x,yaw:camera.current.yaw}:{kind:'pan',x,y,panX:camera.current.panX,panY:camera.current.panY};
     ref.current.setPointerCapture(event.pointerId);
   };
   const move=event=>{
@@ -100,13 +103,13 @@ export function PlanCanvas({project,view='3',selected,pending,snap=true,step=1,o
     }
     if(drag.kind==='pinch')return;
     if(drag.kind==='pan'){camera.current.panX=drag.panX+x-drag.x;camera.current.panY=drag.panY+y-drag.y;}
-    else if(drag.kind==='orbit'){if(view==='3')camera.current.yaw=drag.yaw+(x-drag.x)*.008;}
+    else if(drag.kind==='orbit'){camera.current.yaw=drag.yaw+(x-drag.x)*.008;}
     else if(Math.hypot(x-drag.start[0],y-drag.start[1])>5){const world=engine.current.ground(x,y);try{drag.preview=placeItem(drag.item,project,world[0]+drag.dx,world[1]+drag.dz,snap,step);}catch(error){onError(error.message);}}
     engine.current.draw?.();
   };
   const up=event=>{pointers.current.delete(event.pointerId);const drag=gesture.current;gesture.current=null;if(drag?.preview)onMove(drag.preview);engine.current.draw?.();};
   return <div className="plan-surface">
-    <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} style={interactive?{touchAction:'none'}:undefined} onPointerCancel={()=>{pointers.current.clear();gesture.current=null;engine.current.draw?.();}} aria-label={interactive?'Plan du département. Les meubles sont aussi accessibles dans la liste sous le plan.':'Aperçu du plan'} />
-    {interactive&&<div className="zoom-controls"><button type="button" aria-label="Réduire le zoom" onClick={()=>{camera.current.zoom=Math.max(.4,camera.current.zoom-.15);engine.current.draw();}}>−</button><button type="button" onClick={()=>{camera.current={yaw:-.65,zoom:1,panX:0,panY:0};engine.current.draw();}}>Recentrer</button><button type="button" aria-label="Augmenter le zoom" onClick={()=>{camera.current.zoom=Math.min(5,camera.current.zoom+.15);engine.current.draw();}}>+</button></div>}
+    <canvas ref={ref} onContextMenu={event=>{if(interactive)event.preventDefault();}} onPointerDown={down} onPointerMove={move} onPointerUp={up} style={interactive?{touchAction:'none'}:undefined} onPointerCancel={()=>{pointers.current.clear();gesture.current=null;engine.current.draw?.();}} aria-label={interactive?'Plan du département. Les meubles sont aussi accessibles dans la liste sous le plan.':'Aperçu du plan'} />
+    {interactive&&<div className="zoom-controls"><button type="button" aria-pressed={pivot} title="Activer la rotation sur les espaces vides" onClick={()=>setPivot(value=>!value)}>Pivoter</button><button type="button" aria-label="Réduire le zoom" onClick={()=>{camera.current.zoom=Math.max(.4,camera.current.zoom-.15);engine.current.draw();}}>−</button><button type="button" onClick={()=>{camera.current={yaw:-.65,zoom:1,panX:0,panY:0};engine.current.draw();}}>Recentrer</button><button type="button" aria-label="Augmenter le zoom" onClick={()=>{camera.current.zoom=Math.min(5,camera.current.zoom+.15);engine.current.draw();}}>+</button></div>}
   </div>;
 }

@@ -68,7 +68,12 @@ export function createProductModels(keep,rounded,tube,materials) {
             block(x,.027,.015,.096,.018,.21,materials.white);
             for(let lace=0;lace<4;lace++)block(x,.108,-.065+lace*.02,.047,.004,.004,materials.white);
           }
-          if(type==='boots')add(cylinder,fabric,x,.224,-.065,.095,.21,.09);
+          if(type==='boots'){
+            add(cylinder,fabric,x,.19,-.065,.105,.23,.105);
+            add(torus,materials.dark,x,.307,-.065,.049,.049,.049,Math.PI/2);
+            for(let tread=0;tread<6;tread++)block(x,.008,-.10+tread*.04,.092,.012,.018,materials.dark);
+            for(let lace=0;lace<4;lace++)block(x,.13+lace*.035,-.005,.047,.005,.006,materials.dark);
+          }
           if(type==='heels'){block(x,.045,-.09,.021,.09,.025,materials.dark);block(x,.085,-.09,.083,.035,.04);}
         }
       }
@@ -76,7 +81,14 @@ export function createProductModels(keep,rounded,tube,materials) {
       width=type==='purse'?.17:.27;height=type==='suitcase'?.45:type==='purse'?.12:.25;depth=type==='book'?.035:.14;
       block(0,height/2,0,width,height,depth,type==='device'?materials.dark:fabric);
       if(['bag','basket','suitcase'].includes(type))add(handle,materials.dark,0,height,0,width*.28,width*.28,width*.28);
-      if(type==='suitcase')for(const side of [-1,1])ball(side*.09,.015,0,.023,.023,.03,materials.dark);
+      if(type==='suitcase'){
+        for(const side of [-1,1]){
+          for(const z of [-depth*.35,depth*.35])ball(side*.09,.015,z,.018,.018,.016,materials.dark);
+          block(side*width*.43,height*.5,0,.009,height*.86,depth*.98,materials.dark);
+          for(let rib=1;rib<=8;rib++)block(0,height*rib/10,side*(depth/2+.002),width*.83,.009,.009,fabric);
+        }
+        block(0,height*.65,depth/2+.009,.045,.10,.006,materials.white);
+      }
       if(type==='gift'){block(0,height/2,depth/2+.002,.025,height,.004,materials.white);block(0,height+.003,0,width,.006,.024,materials.white);}
       if(type==='food')block(0,height*.55,depth/2+.003,width*.65,height*.45,.003,materials.white);
       if(type==='device')block(0,height*.53,depth/2+.003,width*.84,height*.78,.004,materials.glass);

@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
 import {createDemo,feet,knownFootage,round} from './domain.js';
 import {PlanCanvas} from './PlanCanvas.jsx';
+import {Store217} from './Store217.jsx';
 import {Icon} from './Icon.jsx';
 
-export function Home({documents,saved,projects,recent,drafts,query,sort,onQuery,onSort,onNew,onDemo,onOpen}) {
+export function Home({documents,saved,projects,recent,drafts,query,sort,onQuery,onSort,onNew,onDemo,onOpen,onStoreOpen}) {
   const [demo]=useState(createDemo),demoTotal=round(demo.items.reduce((sum,item)=>sum+feet(item),0));
   return <main className={'home'+(saved.length?' has-projects':'')} id="main-content" tabIndex={-1}>
     <div className="home-heading"><div><h1>Votre atelier.<br/>Prenez du recul.</h1><p>Imaginez votre implantation. Ajustez chaque détail. Visitez-la en 3D.</p></div><div className="home-actions">
@@ -11,6 +12,7 @@ export function Home({documents,saved,projects,recent,drafts,query,sort,onQuery,
       <button className="home-action" disabled={!recent} onClick={()=>recent&&onOpen(documents.find(doc=>doc.id===recent.id)||recent)}><Icon name="folder"/><span className="action-copy">Continuer<small>{recent?.name||'Aucune session enregistrée'}</small></span></button>
     </div></div>
     <section className="home-start" aria-label="Découvrir une implantation de démonstration"><div className="demo-copy"><h2>Explorez une implantation.</h2><p>Parcourez un département fictif, puis adaptez son mobilier et ses sections dans l’atelier.</p><div className="demo-facts"><span><b>{demo.items.length}</b> mobiliers</span><span><b>{demoTotal}</b> pieds</span><span><b>{new Set(demo.items.map(item=>item.section)).size}</b> sections</span></div><button className="demo-action" onClick={onDemo}>Explorer la démo D1<Icon name="arrow"/></button><small>Implantation fictive, modifiable dans l’atelier.</small></div><div className="home-demo-scene"><div className="demo-scene-heading"><span><Icon name="cube"/>Aperçu du département D1</span><span>18 × 14 m</span></div><PlanCanvas project={demo} view="3" step={.5} orbitOnly/><p className="demo-scene-hint">Glissez sur l’aperçu pour faire tourner le plan.</p></div></section>
+    <Store217 onOpen={onStoreOpen}/>
     <section className="home-projects"><div className="section-heading"><div><h2>Mes sessions</h2><p>Retrouvez vos implantations enregistrées sur cet appareil.</p></div><span className="result-count" role="status">{projects.length} / {saved.length} enregistrées</span></div>
       {drafts.length>0&&<section className="drafts" aria-label="Brouillons récupérables"><div className="drafts-heading"><Icon name="folder"/><h3>Travail en cours</h3><span>{drafts.length} brouillon{drafts.length>1?'s':''}</span></div>{drafts.map(doc=><div className="draft-row" key={doc.id}><span><b>{doc.name}</b><small>{doc.items.length} meubles · non enregistré</small></span><button onClick={()=>onOpen(doc)}>Reprendre<Icon name="arrow" size={16}/></button></div>)}</section>}
       {saved.length>0&&<div className="project-filters"><label>Rechercher une session<span className="search-field"><Icon name="search"/><input type="search" value={query} placeholder="Nom ou département" onChange={event=>onQuery(event.target.value)}/></span></label><label>Trier par<select value={sort} onChange={event=>onSort(event.target.value)}><option value="recent">Plus récentes</option><option value="name">Nom du projet</option></select></label></div>}

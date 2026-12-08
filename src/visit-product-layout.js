@@ -3,7 +3,7 @@ import {productForSection,productForSlot,hangingProducts,railFamilies} from './v
 export function productDisplay(project,item,definition,fixtureParts,modelFor,itemIndex=0) {
   const profiles=[productForSection(project.category,item.section),item.second?productForSection(project.category,item.second):null].filter(Boolean);
   if(!profiles.length||definition.id==='Mur'||definition.family==='column')return {placements:[],supports:[]};
-  const palette=profile=>profile.audience==='men'?['#2456a6','#e2a04b','#26796b','#f2eee5','#a13e51']:profile.audience==='baby'?['#74cbb5','#ef94b5','#f5d36e','#8cb7ed']:profile.audience==='children'?['#e74f67','#347ed1','#f5b934','#35a98a','#a46bd1']:['#e76f91','#b34e86','#2878bd','#299b83','#f2bd50','#f4e8d9'];
+  const palette=profile=>['boots','slippers','flats','heels','trainers','suitcase'].includes(profile.type)?['#252525','#e8e4da','#8b7765','#575953','#b4b6b8']:['robe','pyjamas','socks','insoles'].includes(profile.type)?['#eee8df','#d8b8bf','#897467','#292929','#f5f3ed']:profile.audience==='men'?['#2456a6','#e2a04b','#26796b','#f2eee5','#a13e51']:profile.audience==='baby'?['#74cbb5','#ef94b5','#f5d36e','#8cb7ed']:profile.audience==='children'?['#e74f67','#347ed1','#f5b934','#35a98a','#a46bd1']:['#e76f91','#b34e86','#2878bd','#299b83','#f2bd50','#f4e8d9'];
   const model=(profile,index)=>{const colors=palette(profile);return modelFor(profile,colors[(itemIndex+Math.floor(index/2))%colors.length]);};
   const supports=[],placements=[];
   if(railFamilies.has(definition.family)&&item.h>.7&&profiles.every(profile=>hangingProducts.has(profile.type))){

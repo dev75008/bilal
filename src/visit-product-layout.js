@@ -19,6 +19,19 @@ export function productDisplay(project,item,definition,fixtureParts,modelFor,ite
     }
     return {placements,supports};
   }
+  // Shoe and accessory pegs: use the actual structural hook positions rather than invented shelves.
+  const pegTypes=new Set(['trainers','boots','slippers','flats','sandals','heels','flipflops','insoles','socks','tights']);
+  if(definition.family==='peg'&&profiles.every(profile=>pegTypes.has(profile.type))){
+    const hooks=fixtureParts.filter(p=>!p.cylinder&&p.w<item.l*.03&&p.d>item.d*.7&&p.h<item.h*.025);
+    for(const [index,hook] of hooks.entries()){
+      const profile=productForSlot(project,item,index,hooks.length);if(!profile)continue;
+      const product=model(profile,index);
+      const scale=Math.min(1,item.l*.14/product.width,item.h*.12/product.height,item.d*.35/product.depth);
+      if(!Number.isFinite(scale)||scale<=0)continue;
+      for(const sign of [-1,1])placements.push({profile,model:product,x:hook.x,y:Math.max(0,hook.y-product.height*scale),z:sign*item.d*.29,scale,rx:0,ry:sign===1?0:Math.PI});
+    }
+    if(placements.length)return {placements,supports};
+  }
   const surfaces=fixtureParts.filter(part=>!part.cylinder&&part.w>=item.l*.35&&part.d>=item.d*.35&&part.h<.13&&part.y+part.h>=.16).map(part=>({x:part.x,z:part.z,w:part.w,d:part.d,y:part.y+part.h})).sort((a,b)=>a.y-b.y);
   const shelves=surfaces.filter((surface,index)=>!index||surface.y-surfaces[index-1].y>.04).slice(-8);
   if(!shelves.length){

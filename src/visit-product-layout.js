@@ -47,6 +47,12 @@ export function productDisplay(project,item,definition,fixtureParts,modelFor,ite
       const profile=productForSlot(project,item,slot,total);if(!profile)continue;
       const product=model(profile,column),clearance=shelves[row+1]?Math.max(.045,shelves[row+1].y-surface.y-.035):product.height+.03;
       const flat=product.clothing,scale=Math.min(1,slotWidth*.85/product.width,surface.d*.82/(flat?product.height:product.depth),clearance/(flat?product.depth:product.height));
+      if(profile.type==='pyjamas'&&flat){
+        const layerHeight=product.depth*scale;
+        const layers=Math.max(1,Math.min(3,Math.floor(clearance/Math.max(.01,layerHeight))));
+        for(let layer=0;layer<layers;layer++)placements.push({profile,model:product,x:surface.x+(column-(columns-1)/2)*slotWidth,y:surface.y+.006+layerHeight*(layer+.6),z:surface.z+product.height*scale*.5,scale,rx:-Math.PI/2,ry:0});
+        continue;
+      }
       placements.push({profile,model:product,x:surface.x+(column-(columns-1)/2)*slotWidth,y:surface.y+.006+(flat?product.depth*scale*.6:0),z:surface.z+(flat?product.height*scale*.5:0),scale,rx:flat?-Math.PI/2:0,ry:0});
     }
   }

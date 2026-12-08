@@ -1,20 +1,20 @@
 'use strict';
 // Normalized structural models, derived from the census illustrations. Dimensions remain estimates.
 export const buildFurnitureParts=function(m,def){
- const parts=[],f=def.family,c='#e8ebe4',metal='#bdc7bf',wood='#cbb89a',dark='#52615a',glass='#d4e0dc';
+ const parts=[],f=def.family,c='#e8ebe4',metal='#e4e5e1',wood='#ded3bf',dark='#52615a',glass='#d4e0dc';
  const B=(x,y,z,w,h,d,color=c)=>parts.push({x:x*m.l,y:y*m.h,z:z*m.d,w:w*m.l,h:h*m.h,d:d*m.d,color});
  const leg=(x,z,top=.85)=>B(x,0,z,.035,top,.045,metal);
  const base=(y=.03)=>B(0,y,0,1,.04,1);
  const posts=(h=.95)=>{for(const x of [-.46,.46])for(const z of [-.43,.43])leg(x,z,h);};
  const shelf=(y,w=1,d=1,color=c)=>B(0,y,0,w,.025,d,color);
  const shelves=(n=4,start=.12,end=.9,color=c)=>{for(let i=0;i<n;i++)shelf(start+(end-start)*i/Math.max(1,n-1),1,1,color);};
- const wheels=()=>{for(const x of [-.43,.43])for(const z of [-.4,.4])B(x,0,z,.055,.045,.09,dark);};
+ const wheels=()=>{for(const x of [-.43,.43])for(const z of [-.4,.4]){B(x,.035,z,.045,.035,.055,metal);B(x,0,z,.055,.045,.075,'#424745');}};
  const beam=(y=1)=>B(0,y,0,1,.03,.04,metal);
  const panel=(x=0,z=0,w=1,h=.9,depth=.025,col=c)=>B(x,.06,z,w,h,depth,col);
  const slats=(x,z,w,h=.85,rot=false)=>{for(let i=0;i<14;i++){const y=.1+i*h/14;if(rot)B(x,y,z,.02,.01,w,metal);else B(x,y,z,w,.01,.025,metal);}};
  const mesh=(x,z,w,h=.85,rot=false)=>{slats(x,z,w,h,rot);for(let i=0;i<=10;i++){if(rot)B(x,.08,z-w/2+i*w/10,.013,h,.01,metal);else B(x-w/2+i*w/10,.08,z,.01,h,.013,metal);}};
  const frame=(shelfCount=0)=>{base();for(const x of [-.46,.46]){B(x,.06,0,.035,.9,.04,metal);B(x,.03,0,.04,.025,.95,metal);}beam(.96);if(shelfCount)shelves(shelfCount,.1,.55);};
- const table=(levels=3,color=c)=>{posts(.92);shelves(levels,.12,.92,color);wheels();};
+ const table=(levels=3,color=c)=>{posts(.92);shelves(levels,.12,.92,color);for(let i=0;i<levels;i++){const y=.12+.8*i/Math.max(1,levels-1);for(const z of [-.48,.48])B(0,y,z,1,.045,.025,c);for(const x of [-.48,.48])B(x,y,0,.025,.045,1,c);}wheels();};
  const cyl=(x,y,z,r,h,color=c,topRadius=r)=>parts.push({x:x*m.l,y:y*m.h,z:z*m.d,r:r*Math.min(m.l,m.d),h:h*m.h,topRadius:topRadius*Math.min(m.l,m.d),color,cylinder:true});
  if(f==='column'){
   const side=m.l,height=Math.max(3.5,m.h),frame='#f5f4ed',wire='#e4e3dc',edge=side/2-.018;
@@ -43,14 +43,14 @@ export const buildFurnitureParts=function(m,def){
   if(f==='frameShelf')shelves(2,.15,.5);
   if(f==='panel'){panel(0,0,.94,.85);slats(0,0,.92);}
   if(f==='slat'){panel(0,0,.95,.85);slats(0,.035,.95);slats(0,-.035,.95);for(const x of [-.47,.47]){B(x,.06,0,.025,.88,.9);slats(x,0,.9,.85,true);}}
-  if(f==='peg'){panel(0,0,.95,.85);for(let x=-.4;x<=.41;x+=.16)for(let y=.2;y<.9;y+=.14)B(x,y,0,.015,.012,.85,metal);}
+  if(f==='peg'){panel(0,0,.95,.85,.025,'#e1e2de');for(let y=.2;y<.9;y+=.14){B(0,y,0,.94,.025,.06,metal);for(let x=-.4;x<=.41;x+=.16){B(x,y,0,.015,.012,.85,metal);for(const z of [-.41,.41])B(x,y,z,.015,.035,.018,metal);}}}
   if(f==='meshPanel')mesh(0,0,.95,.88);
   if(f==='curvedPanel'){for(let x=-.45;x<.5;x+=.3){panel(x,0,.28,.7+(.45-Math.abs(x))*.4);for(let y=.2;y<.8;y+=.15)B(x,y,.14,.12,.015,.28,metal);}}
  }
  else if(['table','woodTable','goalTable','shoeTable','cubbyTable','denimTable','stepTable','plinth','pedestal','luggage','collection'].includes(f)){
   if(f==='plinth'){if(def.column==='CH'||def.column==='CQ'){for(let i=0;i<3;i++)B(0,.03+i*.28,0,1-i*.12,.26,1-i*.12);}else B(0,0,0,1,.3,1,dark);}
   else if(f==='stepTable'){posts(.64);for(let i=0;i<3;i++){const width=1-i*.28,depth=1-i*.28,y=.09+i*.29;B(0,y,0,width,.025,depth);for(const x of [-width*.46,width*.46])for(const z of [-depth*.46,depth*.46])B(x,0,z,.025,y,.025,metal);}if(def.column==='EY')for(const x of [-.25,0,.25])B(x,.12,0,.02,.52,.9);if(def.column==='FL'||def.column==='FM')B(-.22,.72,0,.5,.2,.7);}
-  else if(f==='luggage'){shelf(.1,1,1,wood);shelf(.8,.72,.75,wood);for(const x of [-.3,.3])for(const z of [-.3,.3])leg(x,z,.82);wheels();}
+  else if(f==='luggage'){shelf(.06,1,1,wood);shelf(.8,.82,.85,wood);for(const x of [-.3,.3])for(const z of [-.3,.3])leg(x,z,.82);wheels();}
   else if(f==='pedestal'){posts(.9);shelf(.93);slats(-.47,0,.85,.8,true);}
   else if(f==='collection'){table(2,wood);B(-.28,.25,0,.45,.025,.95,wood);for(const x of [-.4,.4]){B(x,.02,-.43,.025,.95,.025,metal);slats(x,-.43,.85,.9,true);}B(0,.6,0,.65,.025,.6,wood);}
   else{table(f==='shoeTable'?2:3,f==='woodTable'||f==='denimTable'?wood:c);

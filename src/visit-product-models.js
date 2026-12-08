@@ -53,6 +53,11 @@ export function createProductModels(keep,rounded,tube,materials) {
         block(0,.025,.018,.29,.018,.006,fabric);
         if(type==='tshirt'||type==='sweater')block(-.085,.45,.022,.055,.018,.005,materials.white);
       }
+      if(type==='robe'){
+        block(0,height*.48,.035,.28,.035,.018,fabric);
+        for(let seam=1;seam<9;seam++)block(0,height*seam/10,.027,.17,.004,.004,fabric);
+        for(const side of [-1,1])block(side*.075,height*.29,.031,.07,.085,.012,fabric);
+      }
       if(type==='pyjamas'){const bottom=silhouette('shorts');add(bottom,fabric,.26,0,.01,.6,.6,.6);width+=.3;}
     }else if(footwear.has(type)){
       width=.27;depth=.29;height=type==='boots'?.34:type==='heels'?.16:.12;

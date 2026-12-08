@@ -48,6 +48,18 @@ export function createVisitScene(project) {
   for(let index=0;index<=panes;index++)addBox(.04,ceilingHeight,.06,-project.width/2+index*project.width/panes,ceilingHeight/2,project.depth/2+.04,materials.trim,{shadow:false});
   addBox(project.width,ceilingHeight,.014,0,ceilingHeight/2,project.depth/2+.06,materials.glass,{shadow:false});
   addBox(project.width,.1,.06,0,ceilingHeight-.05,project.depth/2+.04,materials.trim,{shadow:false});
+  // Lightweight industrial ceiling details, confined above the retail fixtures.
+  const sprinkler=new THREE.MeshStandardMaterial({color:'#a52b32',roughness:.65});
+  const duct=new THREE.MeshStandardMaterial({color:'#aeb5b8',metalness:.65,roughness:.42});
+  extraMaterials.add(sprinkler);extraMaterials.add(duct);
+  for(const fraction of [-.3,.3]){
+    addBox(.055,.055,project.depth,project.width*fraction,ceilingHeight-.19,0,sprinkler,{shadow:false});
+    addBox(project.width,.045,.045,0,ceilingHeight-.19,project.depth*fraction,sprinkler,{shadow:false});
+  }
+  const ductWidth=Math.min(.48,project.width*.08);
+  addBox(ductWidth,.24,project.depth,0,ceilingHeight-.16,0,duct,{shadow:false});
+  for(let z=-project.depth/2+.6;z<project.depth/2;z+=1.2)
+    addBox(ductWidth+.025,.25,.025,0,ceilingHeight-.16,z,materials.trim,{shadow:false});
   const lights=[];
   const rowCount=Math.min(5,Math.max(2,Math.ceil(project.depth/4))),columns=Math.min(4,Math.max(1,Math.ceil(project.width/5)));
   for(let row=0;row<rowCount;row++)for(let column=0;column<columns;column++){

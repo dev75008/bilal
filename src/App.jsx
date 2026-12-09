@@ -1,6 +1,7 @@
 import {KimballDashboard} from './KimballDashboard.jsx';
 import {kimballQuantity,kimballCents,kimballTotals,kimballValue} from './domain.js';
 import {renderKimballReport} from './kimballReport.js';
+import {renderVisitReport} from './visitReport.js';
 import {buildKimballWorkbook} from './kimballWorkbook.js';
 import React, {useCallback,useEffect,useRef,useState} from 'react';
 import {catalog, catalogById, departments, feet, knownFootage, normalize, newProject, createDemo, readProjects, validDoc, snapshot, isDirty, sectionOptions, sectionColor, totals, round, placeItem, parseImport, walkwayTypes, walkwayRects, nearestFurniture} from './domain.js';
@@ -126,6 +127,7 @@ export default function App() {
     project.items.forEach(x=>{(x.kimballs||[]).forEach((r,i)=>{rows.push([x.name||catalogById[x.type].name,x.section,i+1,r.code,r.product,r.color,r.price,kimballQuantity(r),kimballCents(r)===null?'':(kimballCents(r)/100).toFixed(2)]);});});
     const url=URL.createObjectURL(buildKimballWorkbook(rows));const a=document.createElement('a');a.href=url;a.download='Footplan-Kimball.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
+  const printVisitReport=()=>{const popup=window.open('','_blank');if(!popup){setMessage('Autorisez les fenêtres contextuelles pour ouvrir le dossier de visite.');return;}renderVisitReport(popup.document,project,()=>popup.print());};
   const printKimballs=()=>{
     const popup=window.open('','_blank');
     if(!popup){setMessage('Autorisez les fenêtres contextuelles pour imprimer.');return;}
@@ -178,7 +180,7 @@ export default function App() {
         </>}
       </aside>}
       </section>
-      <div id="mobile-bilan"><Allocation project={project}/></div><div id="mobile-kimball"><KimballDashboard project={project} onPrint={printKimballs} onExport={exportKimballs} onSelect={id=>{setSelected(id);setPanel('selection');setPanelOpen(true);document.querySelector('.workspace')?.scrollIntoView({block:'start'});}}/></div>
+      <div id="mobile-bilan"><Allocation project={project}/></div><div id="mobile-kimball"><KimballDashboard project={project} onPrint={printKimballs} onExport={exportKimballs} onVisitReport={printVisitReport} onSelect={id=>{setSelected(id);setPanel('selection');setPanelOpen(true);document.querySelector('.workspace')?.scrollIntoView({block:'start'});}}/></div>
       <details className="furniture-list"><summary>Liste des mobiliers ({project.items.length})</summary><p className="note">Sélectionnez un mobilier pour ajuster sa position au clavier dans le panneau de détails.</p>{project.items.map((entry,index)=><button aria-pressed={entry.id===selected} key={entry.id} onClick={()=>{setSelected(entry.id);setPanel('selection');setPanelOpen(true);}}><b>{index+1}. {entry.name || catalogById[entry.type].name}</b><span>{entry.section}</span><span>{knownFootage(entry)?feet(entry)+' pieds':'À compléter'}</span></button>)}</details>
       <nav className="mobile-editor-nav" aria-label="Navigation mobile"><button onClick={()=>{setPanelOpen(false);setFoldersOpen(v=>!v);document.querySelector('.editor-shell')?.scrollIntoView({block:'start'});}}>Sessions</button><button onClick={()=>{setPanel('catalog');setPanelOpen(v=>!v||panel!=='catalog');setPending(null);}}>Mobilier</button><button onClick={()=>{setExpanded(false);setPanelOpen(false);requestAnimationFrame(()=>document.getElementById('mobile-kimball')?.scrollIntoView({block:'start'}));}}>Kimball</button><button onClick={()=>{setExpanded(false);setPanelOpen(false);requestAnimationFrame(()=>document.getElementById('mobile-bilan')?.scrollIntoView({block:'start'}));}}>Bilan</button></nav>
       </main>

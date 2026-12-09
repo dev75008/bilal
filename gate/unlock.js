@@ -32,3 +32,5 @@ form.addEventListener('submit',async event=>{
 });
 input.addEventListener('input',()=>{if(feedback.dataset.error==='true')message('');});
 button.disabled=false;input.focus();
+
+const hero=document.querySelector('.hero'),video=hero.querySelector('video'),motion=matchMedia('(prefers-reduced-motion: reduce)');function syncHero(){if(motion.matches||page.hidden){video.pause();hero.classList.remove('playing');return;}if(!video.src)video.src=video.dataset.src;video.muted=true;video.play().catch(()=>hero.classList.remove('playing'));}video.addEventListener('playing',()=>hero.classList.add('playing'));video.addEventListener('error',()=>hero.classList.remove('playing'));motion.addEventListener('change',syncHero);new MutationObserver(syncHero).observe(page,{attributes:true,attributeFilter:['hidden']});syncHero();

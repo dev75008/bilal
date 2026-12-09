@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {catalogById,kimballTotals,kimballQuantity,sectionColor,euro} from './domain.js';
 const fmt=n=>n.toLocaleString('fr-FR');
 const refs=rows=>new Set(rows.map(r=>r.code.trim()).filter(Boolean)).size;
-export function KimballDashboard({project,onSelect,onPrint,onExport}){
+export function KimballDashboard({project,onSelect,onPrint,onExport,onVisitReport}){
  const [mode,setMode]=useState('cents'),[query,setQuery]=useState(''),[filter,setFilter]=useState(null),[hover,setHover]=useState(null);
  const all=project.items.flatMap(x=>x.kimballs||[]),total=kimballTotals(all);
  const populated=project.items.filter(x=>(x.kimballs||[]).some(r=>r.code.trim())).length;
@@ -27,5 +27,6 @@ export function KimballDashboard({project,onSelect,onPrint,onExport}){
  <div className="kd-panel"><h3>Couleurs · quantités</h3><div className="kd-bars">{colors.sort((a,b)=>b.quantity-a.quantity).map(x=><div key={x.name}><span><i style={{background:x.color}}/>{x.name}</span><b>{fmt(x.quantity)}</b><span className="kd-track"><i style={{width:(total.quantity?x.quantity/total.quantity*100:0)+'%',background:x.color}}/></span></div>)}</div></div>
  <div className="kd-panel"><h3>Mobiliers renseignés · {coverage} %</h3><div className="kd-track"><i style={{width:coverage+'%',background:'#369b9a'}}/></div><p>{populated} sur {project.items.length} mobiliers avec un Kimball</p></div>
  <div className="kd-panel"><h3>Classement des mobiliers</h3><label>Rechercher un Kimball<input value={query} onChange={e=>setQuery(e.target.value)}/></label>{filter&&<button onClick={()=>setFilter(null)}>Effacer le filtre : {filter}</button>}<div className="kd-ranking">{matches.map(x=><button key={x.item.id} onClick={()=>onSelect(x.item.id)}><span>{x.name}<small>{x.item.section}</small></span><b>{display(x[mode])}{mode==='cents'&&x.missing?' *':''}</b></button>)}{!matches.length&&<p>Aucun mobilier correspondant.</p>}</div></div>
+ <div className="kd-panel"><h3>Dossier de visite</h3><p>Plans numérotés, analyse commerciale et fiches détaillées de tous les mobiliers.</p><button className="primary" onClick={onVisitReport}>Générer le dossier de visite</button></div>
  </section>;
 }

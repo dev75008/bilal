@@ -6,7 +6,7 @@ import {buildFurnitureParts} from '../src/furniture-models.js';
 const memory = () => {const data=new Map();return {getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)};};
 
 test('catalogue, départements et modèles conservés',()=>{
-  assert.equal(catalog.length,223);assert.equal(departments.length,12);assert.equal(departments.reduce((sum,dep)=>sum+dep.sections.length-1,0),146);
+  assert.equal(catalog.length,224);assert.equal(catalogById.R3.footage,12);assert.equal(catalogById.R3.family,catalogById.R1.family);assert.ok(catalogById.R3.dimensions.l>catalogById.R1.dimensions.l);assert.equal(departments.length,12);assert.equal(departments.reduce((sum,dep)=>sum+dep.sections.length-1,0),146);
   for(const definition of catalog){const item={id:1,type:definition.id,x:0,z:0,r:0,...definition.dimensions,section:'Non affecté'};assert(buildFurnitureParts(item,definition).length>0);assert(validDoc({...newProject(),items:[item]}));}
 });
 test('démo et calcul du footage, y compris partage et valeurs inconnues',()=>{

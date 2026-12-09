@@ -127,7 +127,13 @@ export default function App() {
     project.items.forEach(x=>{(x.kimballs||[]).forEach((r,i)=>{rows.push([x.name||catalogById[x.type].name,x.section,i+1,r.code,r.product,r.color,r.price,kimballQuantity(r),kimballCents(r)===null?'':(kimballCents(r)/100).toFixed(2)]);});});
     const url=URL.createObjectURL(buildKimballWorkbook(rows));const a=document.createElement('a');a.href=url;a.download='Footplan-Kimball.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
-  const printVisitReport=()=>{const popup=window.open('','_blank');if(!popup){setMessage('Autorisez les fenêtres contextuelles pour ouvrir le dossier de visite.');return;}renderVisitReport(popup.document,project,()=>popup.print());};
+  const printVisitReport=()=>{
+    const overlay=document.createElement('div');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Dossier de visite');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:white;display:flex;flex-direction:column';
+    const close=document.createElement('button');close.textContent='Fermer le dossier de visite';close.style.cssText='padding:12px;flex-shrink:0';close.onclick=()=>overlay.remove();
+    const frame=document.createElement('iframe');frame.title='Dossier de visite imprimable';frame.style.cssText='border:0;width:100%;flex:1;min-height:0';
+    frame.addEventListener('load',()=>{try{renderVisitReport(frame.contentDocument,project,()=>{frame.contentWindow.focus();frame.contentWindow.print();});}catch(error){overlay.remove();setMessage('Impossible de générer le dossier : '+error.message);}}, {once:true});
+    frame.srcdoc='<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body></body></html>';overlay.append(close,frame);document.body.append(overlay);
+  };
   const printKimballs=()=>{
     const popup=window.open('','_blank');
     if(!popup){setMessage('Autorisez les fenêtres contextuelles pour imprimer.');return;}

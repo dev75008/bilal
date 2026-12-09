@@ -4,3 +4,6 @@
 .hero{position:relative;aspect-ratio:4/3}.hero svg{position:absolute;inset:0;margin:auto}.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;-webkit-mask-image:radial-gradient(ellipse closest-side at center,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at center,#000 66%,transparent 100%);mix-blend-mode:multiply}.hero.playing video{opacity:1}.hero.playing svg{visibility:hidden}
 
 .hero video{opacity:0!important;mask-image:none;-webkit-mask-image:none;mix-blend-mode:normal}.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.hero.playing canvas{opacity:1}
+
+/* Center the complete login composition, including the brand. */
+#access-page{justify-content:center;gap:clamp(12px,3vh,28px);padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}#access-page>header{flex-shrink:0;width:100%;text-align:center}#access-page>main{margin:0 auto;padding:0;text-align:center;flex-shrink:0}#access-page .hero{margin-inline:auto}#access-page #feedback:empty{min-height:0;margin:0}@media(max-height:650px){#access-page{gap:12px}#access-page .hero{max-width:230px}}

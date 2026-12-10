@@ -16,6 +16,18 @@ export const buildFurnitureParts=function(m,def){
  const frame=(shelfCount=0)=>{base();for(const x of [-.46,.46]){B(x,.06,0,.035,.9,.04,metal);B(x,.03,0,.04,.025,.95,metal);}beam(.96);if(shelfCount)shelves(shelfCount,.1,.55);};
  const table=(levels=3,color=c)=>{posts(.92);shelves(levels,.12,.92,color);for(let i=0;i<levels;i++){const y=.12+.8*i/Math.max(1,levels-1);for(const z of [-.48,.48])B(0,y,z,1,.045,.025,c);for(const x of [-.48,.48])B(x,y,0,.025,.045,1,c);}wheels();};
  const cyl=(x,y,z,r,h,color=c,topRadius=r)=>parts.push({x:x*m.l,y:y*m.h,z:z*m.d,r:r*Math.min(m.l,m.d),h:h*m.h,topRadius:topRadius*Math.min(m.l,m.d),color,cylinder:true});
+ if(f==='mannequin'){
+  const skin='#9ca5ae',pedestal='#747c84',baseHeight=.085,child=def.id==='mannequin-enfant',female=def.id==='mannequin-femme',shoulder=child?.30:female?.32:.37;
+  B(0,0,0,1,baseHeight,1,pedestal);
+  const E=(x,y,z,w,h,d)=>parts.push({x:x*m.l,y:(baseHeight+y*(1-baseHeight)-h*(1-baseHeight)/2)*m.h,z:z*m.d,w:w*m.l,h:h*(1-baseHeight)*m.h,d:d*m.d,color:skin,ellipsoid:true});
+  E(0,.60,0,female?.43:.40,.24,.31);E(0,.74,0,shoulder*2,.24,.36);E(0,.51,0,female?.55:.47,.16,.35);
+  E(0,.85,0,.15,.10,.15);E(0,.93,0,child?.30:.26,.14,.27);E(0,.91,.12,.055,.045,.06);
+  for(const sign of [-1,1]){
+    E(sign*.15,.40,0,.23,.27,.25);E(sign*.15,.18,0,.16,.25,.19);E(sign*.15,.038,.08,.17,.076,.36);
+    E(sign*shoulder,.71,0,.18,.20,.20);E(sign*(shoulder+.035),.55,.015,.13,.20,.16);E(sign*(shoulder+.035),.43,.035,.12,.105,.13);
+  }
+  return parts;
+ }
  if(f==='column'){
   const side=m.l,height=Math.max(3.5,m.h),frame='#f5f4ed',wire='#e4e3dc',edge=side/2-.018;
   const box=(x,y,z,w,h,d,color)=>parts.push({x,y,z,w,h,d,color});

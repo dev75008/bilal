@@ -21,6 +21,7 @@ export function createVisitScene(project) {
   const resources=createVisitMaterials(project.width,project.depth),{materials}=resources;
   const geometries=new Set(),extraMaterials=new Set(),extraTextures=new Set(),batches=new Map(),transform=new THREE.Object3D();
   const keep=geometry=>{geometries.add(geometry);return geometry;};
+  const mannequinSphere=keep(new THREE.SphereGeometry(.5,24,16)),mannequinSkin=new THREE.MeshStandardMaterial({color:'#9ca5ae',roughness:.8}),mannequinBase=new THREE.MeshStandardMaterial({color:'#747c84',roughness:.94});extraMaterials.add(mannequinSkin);extraMaterials.add(mannequinBase);
   const box=keep(new THREE.BoxGeometry(1,1,1)),rounded=keep(new RoundedBoxGeometry(1,1,1,2,.055)),tube=keep(new THREE.CylinderGeometry(.5,.5,1,12));
   const ceilingHeight=Math.max(3.5,...project.items.filter(item=>catalogById[item.type].family!=='column').map(item=>item.h+.8));
   const instance=(geometry,material,position,scale,rotation=new THREE.Euler(),dressing=false,product=null)=>{
@@ -84,8 +85,8 @@ export function createVisitScene(project) {
     const world=(x,y,z)=>new THREE.Vector3(item.x+x*Math.cos(angle)-z*Math.sin(angle),y,item.z+x*Math.sin(angle)+z*Math.cos(angle));
     const fixtureParts=buildFurnitureParts(def.family==='column'?{...item,h:ceilingHeight}:item,def);
     for(const part of fixtureParts){
-      const material=materialForPart(part,materials);let geometry=rounded,scale,rotation=new THREE.Euler(0,-angle,0);
-      if(part.cylinder){
+      const material=def.family==='mannequin'?(part.ellipsoid?mannequinSkin:mannequinBase):materialForPart(part,materials);let geometry=rounded,scale,rotation=new THREE.Euler(0,-angle,0);
+      if(part.ellipsoid){geometry=mannequinSphere;scale=new THREE.Vector3(part.w,part.h,part.d);}else if(part.cylinder){
         const topRatio=part.r>0?part.topRadius/part.r:1;
         const key='cylinder-'+topRatio.toFixed(4);if(!batches.has(key)){const geometry=keep(new THREE.CylinderGeometry(topRatio,1,1,24));batches.set(key,{sharedGeometry:geometry});}
         geometry=batches.get(key).sharedGeometry;scale=new THREE.Vector3(part.r,part.h,part.r);
@@ -102,7 +103,7 @@ export function createVisitScene(project) {
       }
       instance(geometry,material,world(part.x,part.y+part.h/2,part.z),scale,rotation);
     }
-    if(def.family==='column')continue;
+    if(['column','mannequin'].includes(def.family))continue;
     const display=productDisplay(project,item,def,fixtureParts,modelFor,itemIndex);
     for(const support of display.supports)instance(rounded,materials.white,world(support.x,support.y,support.z),new THREE.Vector3(support.w,support.h,support.d),new THREE.Euler(0,-angle,0),true);
     for(const placement of display.placements){

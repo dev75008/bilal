@@ -252,3 +252,5 @@ dialog{border-radius:22px;box-shadow:0 20px 70px #203d6533}
  .modal-heading{gap:8px;flex-wrap:wrap}
  .kd-actions>*{max-width:100%;white-space:normal}
 }
+
+.implant-tabs{display:flex;gap:6px;margin:12px 0}.implant-tabs button{flex:1;font-size:12px;padding:8px 4px}.implant-tabs button[aria-pressed=true]{background:#17637b;color:white;border-color:#17637b}.implant-recap{display:grid;gap:10px;margin-bottom:12px}.implant-recap table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.implant-recap th,.implant-recap td{text-align:left;padding:8px 4px;border-bottom:1px solid #dce4e8;overflow-wrap:anywhere;vertical-align:top}.implant-recap th{background:#edf4f7;color:#345463}.implant-recap td:first-child{font-weight:600}
